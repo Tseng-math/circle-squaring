@@ -1,0 +1,2421 @@
+\documentclass[11pt,a4paper,twoside]{article}
+\ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathpazo}
+\usepackage{microtype,booktabs}
+\usepackage[textwidth=156mm,textheight=241mm,headheight=15pt,headsep=17pt,footskip=28pt,centering]{geometry}
+\usepackage{fancyhdr,enumitem,caption}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\definecolor{linkink}{HTML}{144E68}
+\definecolor{diskink}{HTML}{A23F21}
+\definecolor{squareink}{HTML}{006665}
+\definecolor{pointink}{HTML}{152D3B}
+\hypersetup{pdftitle={The minimum number of pieces in circle squaring by translations},
+  pdfauthor={Tseng},pdfsubject={Geometric equidecomposition and a computer-assisted proof},
+  colorlinks=true,linkcolor=linkink,citecolor=linkink,urlcolor=linkink,bookmarksnumbered=true}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[CE]{\small\scshape Tseng}
+\fancyhead[CO]{\small\scshape Circle squaring by translations}
+\renewcommand{\headrulewidth}{0pt}
+\captionsetup{font=small,labelfont=bf,labelsep=period,margin=8pt}
+\setlist{leftmargin=*,itemsep=.3em,topsep=.4em}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.35em}
+\setlength{\floatsep}{14pt plus 3pt minus 3pt}
+\setlength{\textfloatsep}{16pt plus 3pt minus 4pt}
+\setlength{\intextsep}{14pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.1}
+\renewcommand{\floatpagefraction}{.74}
+\AtBeginDocument{\lefthyphenmin=3\relax\righthyphenmin=3\relax}
+\linespread{1.025}
+\widowpenalty=8000
+\clubpenalty=8000
+\displaywidowpenalty=8000
+\allowdisplaybreaks[1]
+\raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\ZZ}{\mathbb Z}
+\newcommand{\QQ}{\mathbb Q}
+\newcommand{\TT}{\mathbb T}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\e}{\mathrm e}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\sinc}{\operatorname{sinc}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries The minimum number of pieces in\\[3pt]
+     circle squaring by translations\par}
+  \vspace{12pt}
+  {\large Tseng\par}
+\end{center}
+\begin{abstract}
+Five translations are necessary and sufficient to equidecompose a
+closed disk and a closed square of the same positive area when the
+pieces may be arbitrary sets. For the lower bound we derive a Fourier
+inequality without integrating over any piece. Applying it to all
+integer multiples of a sequence of approximate periods distinguishes
+the disk from the square. For the upper bound we specify five vectors
+and group the points of each orbit into finite subsets indexed by
+$\ZZ^2$. A rational transportation certificate reduces matching the
+points to a bound on the discrepancy across finite cuts of this grid.
+We prove the cut bound by estimating Gaussian flux along walks of
+length $44$ in the dual grid. The proof is computer-assisted and
+includes all boundary points.
+\end{abstract}
+
+\section{Introduction}\label{intro}
+
+For nonempty $A,B\subseteq\RR^2$, let $N(A,B)$ be the least positive
+integer $m$ for which there are nonempty sets $P_1,\ldots,P_m$ and
+vectors $t_1,\ldots,t_m$
+satisfying
+\[
+ A=\bigsqcup_{j=1}^{m}P_j,\qquad
+ B=\bigsqcup_{j=1}^{m}(P_j+t_j).
+\]
+Set $N(A,B)=\infty$ if there is no such integer. These equalities hold
+pointwise. Pieces with equal translation vectors can be merged.
+Conversely, a bijection with finitely many displacements partitions
+its domain according to the
+displacement of each point. Thus a finite $N(A,B)$ is the minimum
+number of distinct displacements of a bijection $A\to B$.
+
+\begin{theorem}\label{main}
+Let $D'$ and $Q'$ be a closed disk and a closed square of equal positive
+area in the plane. Then, in \textup{ZFC},
+\[
+ N(D',Q')=5 .
+\]
+\end{theorem}
+
+Tarski asked whether a disk and a square of equal area could be
+equidecomposed using finitely many isometries \cite{Tarski}.
+Laczkovich proved that translations suffice \cite{L90}. The quantitative
+question for translations has been studied in both directions.
+Gardner's obstruction for locally discrete groups of isometries
+\cite{Gardner} rules out translations in a lattice. Laczkovich
+\cite[pp.~114--115]{L02} recorded a lower bound of four pieces for
+translations. In a 2025 lecture, Marks \cite{MarksTalk} announced
+an upper bound of $9\,216$ pieces in joint work with Unger.
+
+A separate line of work concerns regularity. Grabowski, M\'ath\'e and
+Pikhurko \cite{GMP} obtained Lebesgue measurable pieces with the
+property of Baire. Marks and Unger \cite{MU} obtained Borel pieces.
+M\'ath\'e, Noel and Pikhurko \cite{MNP} controlled both the boundary
+dimension and the Borel complexity, and Unger, Varadarajan and
+Weilacher \cite{UVW} obtained pieces that are simultaneously
+$F_\sigma$ and $G_\delta$. Our selection of orbit representatives
+uses the axiom of choice. Theorem~\ref{main} imposes no regularity on
+the pieces and does not determine the minimum under any of these
+regularity requirements or under general isometries.
+
+\subsection{The five translations}
+
+Let $e_1,e_2$ be the coordinate vectors and put
+\[
+ a=(5,4),\qquad b=(-4,5),\qquad R=\sqrt{41/\pi}.
+\]
+We use the disk $D$ and square $Q$ given by
+\begin{equation}\label{objects}
+ D=\{x\in\RR^2:|x|\le R\},\qquad
+ Q=\{x\in\RR^2:\max(|a\cdot x|,|b\cdot x|)\le41/2\}.
+\end{equation}
+Here $|\cdot|$ on vectors is the Euclidean norm. The vectors $a,b$
+are orthogonal, each has squared length $41$, and
+$Q=[-1/2,1/2]a+[-1/2,1/2]b$. Both sets have area $41$.
+
+Define two numbers by regular continued fractions,
+\[
+ \alpha=\frac{15+\sqrt5}{110}=[0;6,2,\overline{1}],\qquad
+ \beta=[0;6,2,\underbrace{1,\ldots,1}_{150},\overline{2}].
+\]
+In this normalization the translations, in order, are
+\begin{equation}\label{vectors}
+ (t_0,t_1,t_2,t_3,t_4)
+ =\big(0,\ e_1,\ e_2,\ -(1+\alpha)e_1,\ -(1+\beta)e_2\big).
+\end{equation}
+The identity is counted as one of the five moves. The integer moves
+preserve each translate of $\ZZ^2$, while the two irrational moves
+connect it to other translates. A half-open copy of $Q$ contains
+exactly $41$ points of every such lattice. Since $\alpha$ and $\beta$
+generate distinct quadratic fields, restoring the missing sides and
+corner adds at most three points over an entire orbit. The long
+common prefix lets us use the same finite estimates on both axes.
+
+\subsection{Outline of the proof}
+
+Subtracting one of four translations leaves at most three nonzero
+difference vectors. When they span the plane, characters can be
+chosen that are exactly periodic along two independent vectors and
+have an error of order $|\xi|^{-2}$ along the third.
+This is smaller than the characteristic $|\xi|^{-3/2}$ scale of the
+Fourier transform of a disk. Section~\ref{lower} handles the zeros of the
+leading oscillation by looking at all harmonics of the same character.
+
+For the upper bound we draw on Laczkovich's orbit discrepancy
+method \cite{L90} and the use of graph flows in circle squaring by
+Marks and Unger \cite{MU,MUnew}. The restriction to the five moves in
+\eqref{vectors} creates two distinct problems. First, a net transfer
+between neighboring groups of points must be realized by the
+available edges at individual points. Sections~\ref{construction}
+and~\ref{local} reduce this to finite transportation problems.
+Second, the transfers must balance simultaneously along each
+infinite orbit. Section~\ref{flow} gives a sufficient condition in
+terms of signed flux across walks in the dual grid. We use an
+auxiliary flow whose average flux along a walk
+can be controlled even if its values on individual edges exceed the
+capacity. This yields a different flow respecting the capacity on
+every edge.
+
+Section~\ref{near} treats short times directly in the plane.
+Sections~\ref{far} and~\ref{blocks} treat long times by Poisson
+summation and cancellation between frequencies. Sections~\ref{arith}
+and~\ref{results} justify the finite arithmetic and combine the
+bounds. The accompanying programs and rational weight table form
+part of the proof. All terminating decimals used as bounds
+denote exact rational numbers.
+
+The local and global estimates meet at the constant $3/2$.
+The local transportation certificate works for every signed transfer
+of magnitude at most $3/2$ that satisfies conservation. On the
+infinite grid, the estimates on walks bound the discrepancy of any
+finite set by $1.4985$ times the number of its boundary edges.
+This leaves a margin of $0.0015$ below the capacity of the local
+certificate.
+
+\section{A Fourier obstruction to four translations}\label{lower}
+
+For this section only, use the unit-area disk $D_0$ of radius
+$r_0=1/\sqrt\pi$ and the unit square $Q_0=[-1/2,1/2]^2$, both centered
+at the origin. We may translate the two sets independently and apply a
+common similarity, since these operations preserve the number of
+displacements. Write
+\[
+ \widehat g(\xi)=\int_{\RR^2}g(x)\e^{-2\pi\ii\,\xi\cdot x}\dd x,
+ \qquad \widehat A=\widehat{\one_A}.
+\]
+
+\subsection{A necessary inequality for arbitrary pieces}
+
+\begin{lemma}\label{lem:character}
+Suppose a bijection $D_0\to Q_0$ has displacements in
+$\{s_0,\ldots,s_d\}$. Write $v_i=s_i-s_0$. For every $\xi\in\RR^2$,
+\begin{equation}\label{char}
+ \big|\,|\widehat{D_0}(\xi)|-|\widehat{Q_0}(\xi)|\,\big|
+ \le \delta(\xi),\qquad
+ \delta(\xi)=\max_{0\le i\le d}|1-\e^{2\pi\ii\,\xi\cdot v_i}|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Translate the target to $B=Q_0-s_0$, so that the allowed displacements
+are $v_i$ with $v_0=0$. Write $Lm=\sum_{i=1}^d m_i v_i$ for
+$m\in\ZZ^d$. Fix $x\in\RR^2$ and keep a separate copy of $x+Lm$
+for every label $m$. If this point belongs to $D_0$ and uses
+displacement $v_i$, match its label to $m+e_i$, with $e_0=0$.
+Each target label $m'$ with $x+Lm'\in B$ has a unique preimage
+label. Indeed the preimage point determines the move, and then the
+label must be $m'-e_i$. We can remove repetitions in the list of
+moves at the outset. This argument works even when $L$ has a kernel.
+
+Let $F=[-m_0,m_0]^d\cap\ZZ^d$ and let $\partial_-F$ consist of
+the points of $F$ with a nearest neighbor outside $F$.
+For $\psi(y)=\e^{-2\pi\ii\,\xi\cdot y}$ each matched pair inside $F$
+contributes at most $\delta(\xi)$ in absolute value. A pair crossing
+the boundary has its inside endpoint in $\partial_-F$. Consequently
+\begin{align*}
+ &\left|\sum_{m\in F}(\one_{D_0}-\one_B)(x+Lm)\psi(x+Lm)\right|\\
+ &\qquad\le \delta(\xi)\sum_{m\in F}\one_{D_0}(x+Lm)
+       +\sum_{m\in\partial_-F}(\one_{D_0}+\one_B)(x+Lm).
+\end{align*}
+All functions in this inequality are measurable. Integrating over
+$x$, then applying the triangle inequality to the integral on the
+left, gives
+\[
+ |F|\,|\widehat{D_0}(\xi)-\widehat B(\xi)|
+ \le |F|\,\delta(\xi)+2|\partial_-F|.
+\]
+Divide by $|F|$ and let $m_0\to\infty$. For $d=0$ take the singleton
+box with empty boundary. The reverse triangle inequality and
+$|\widehat B|=|\widehat{Q_0}|$ give \eqref{char}.
+\end{proof}
+
+\subsection{Approximate periods}
+
+If $d\le3$, there are frequencies $\xi_j$ with $R_j=|\xi_j|\to\infty$
+such that, for each fixed positive integer $n$,
+\begin{equation}\label{dirichlet}
+ \delta(n\xi_j)=O_n(R_j^{-2}).
+\end{equation}
+If the $v_i$ do not span the plane, take frequencies perpendicular
+to their span, so that $\delta(n\xi_j)=0$. Otherwise relabel two independent vectors as $v_1,v_2$,
+write $w_1,w_2$ for the dual basis and set $v_3=0$ if necessary.
+Place the $(M+1)^2$ numbers
+\[
+ (a'w_1+b'w_2)\cdot v_3\bmod 1,\qquad
+ a',b'\in\{0,\ldots,M\},
+\]
+in $M^2$ equal subintervals of $[0,1)$. Subtracting two representatives
+in the same interval gives a nonzero dual lattice frequency $\xi$
+with $|\xi|\le C M$ and $\dist(\xi\cdot v_3,\ZZ)\le M^{-2}$.
+If there is an exact nonzero common period, use its multiples.
+Otherwise the frequencies so obtained escape every bounded set,
+since any such set meets the dual lattice in only finitely many points.
+Now $M^{-2}\le C^2|\xi|^{-2}$ and $\delta(n\xi)\le n\delta(\xi)$.
+
+\subsection{The disk transform and its remainder}\label{bessel}
+
+We record an explicit error estimate that will also be used in
+Section~\ref{far}. For $\nu=0,1$, set
+$Y_\nu(x)=\sqrt{\pi x/2}\,J_\nu(x)$ and $c_\nu=|\nu^2-1/4|$,
+where $J_\nu$ is the Bessel function of the first kind. Then
+\begin{equation}\label{bessel-bound}
+ \big|Y_\nu(x)-\cos(x-\nu\pi/2-\pi/4)\big|
+ \le\frac{c_\nu}{x-c_\nu}\qquad (x>c_\nu).
+\end{equation}
+Indeed, the leading asymptotics for $J_\nu$ and $J_\nu'$
+\cite[\S10.17(i)--(ii)]{DLMF} imply that the difference inside the
+absolute value and its derivative tend to zero. The Bessel equation gives
+$Y_\nu''+Y_\nu=(\nu^2-1/4)Y_\nu/x^2$. Variation of constants, first up
+to a finite endpoint and then passing to infinity, expresses the
+difference as
+\[
+ (\nu^2-1/4)\int_x^\infty \sin(s-x)\,Y_\nu(s)\frac{\dd s}{s^2}.
+\]
+With $M_x=\sup_{s\ge x}|Y_\nu(s)|<\infty$ we get
+$M_x\le1+c_\nu M_x/x$, proving \eqref{bessel-bound}.
+
+Writing $\sinc u=\sin(u)/u$ with $\sinc 0=1$, we have
+\[
+ \widehat{D_0}(\xi)=\frac{r_0}{|\xi|}J_1(2\pi r_0|\xi|),\qquad
+ \widehat{Q_0}(\xi)=\sinc(\pi\xi_1)\sinc(\pi\xi_2).
+\]
+At $\xi=0$ the first formula is interpreted by continuity.
+It follows by polar integration using the integral
+representation of $J_0$ and $(xJ_1(x))'=xJ_0(x)$
+\cite[\S\S10.6, 10.9]{DLMF}. In particular, with $\kappa=\sqrt{r_0}/\pi$,
+\begin{equation}\label{disk-leading}
+ \widehat{D_0}(\xi)= \kappa|\xi|^{-3/2}
+ \cos(2\pi r_0|\xi|-3\pi/4)+O(|\xi|^{-5/2})
+ \qquad (|\xi|\to\infty).
+\end{equation}
+
+\subsection{Compatibility of the harmonics}
+
+\begin{proposition}\label{lower-bound}
+Four translations cannot equidecompose $D_0$ and $Q_0$.
+\end{proposition}
+\begin{proof}
+Suppose there are at most four moves. Take the sequence in
+\eqref{dirichlet} and pass to a subsequence on which
+$2\pi r_0 R_j,\pi\xi_{j,1},\pi\xi_{j,2}$ converge modulo $2\pi$
+to $\theta,u,v$, respectively. Equations \eqref{char},
+\eqref{dirichlet} and \eqref{disk-leading} give
+\[
+ R_j^{3/2}|\widehat{Q_0}(\xi_j)|\longrightarrow
+ \Lambda=\kappa|\cos(\theta-3\pi/4)|.
+\]
+For $n\ge1$ let $p_n(x)=\sin(nx)/\sin x$, extended continuously where
+$\sin x=0$ so that $|p_n(x)|=n$ there. The identity
+$\sinc(nx)=\sinc(x)p_n(x)/n$ holds everywhere. Apply the same
+estimates at $n\xi_j$, multiply by $n^2R_j^{3/2}$ and let $j\to\infty$
+for each fixed $n$. The same three limit phases give
+\begin{equation}\label{harmonics}
+ \kappa\sqrt n\,|\cos(n\theta-3\pi/4)|
+       =\Lambda |p_n(u)p_n(v)|\qquad(n\ge1).
+\end{equation}
+
+There are arbitrarily large $n$ along which $n\theta$ tends to zero
+modulo $2\pi$, by periodicity or the pigeonhole principle. The left
+side of \eqref{harmonics} is therefore unbounded. Hence $\Lambda>0$
+and at least one of $\sin u,\sin v$ vanishes. If both vanish the
+right side is $\Lambda n^2$. If only $\sin u=0$, there are
+infinitely many $n$ with $|\sin(nv)|\ge c$ for some $c>0$.
+Otherwise $\sin(nv)\to0$, and the subtraction formula applied to
+$(n+1)v-nv$ gives $\sin v=0$. Along that subsequence the right side
+grows at least linearly. Interchanging $u$ and $v$ covers the
+remaining case. Each possibility contradicts the $O(\sqrt n)$ bound
+on the left.
+\end{proof}
+
+\section{An orbit graph with five allowed moves}\label{construction}
+
+Return to \eqref{objects} and set $\rho_1=\alpha$, $\rho_2=\beta$.
+The continued fraction for $\alpha$ follows by substituting
+$[0;\overline1]=(\sqrt5-1)/2$. The number $\beta$ is an invertible
+fractional linear transform over $\QQ$ of $[\,\overline2\,]=1+\sqrt2$.
+Thus $\alpha,\beta$ are irrational and belong to distinct quadratic
+fields whose intersection is $\QQ$. It follows that $1,\alpha,\beta$
+are linearly independent over $\QQ$. The last common convergent in
+the specified prefix has denominator $q$ obtained by starting with
+$6,13$ and performing $150$ successive additions of neighboring
+denominators. We have $q^2>10^{62}$. The interval defined by this
+prefix has length $1/(q(q+q_{\rm prev}))$ by the determinant identity
+for consecutive convergents. Hence $|\alpha-\beta|<10^{-62}$.
+
+\subsection{Clusters of lattice points}
+
+The group generated by \eqref{vectors} is
+$\Gamma=(\ZZ+\alpha\ZZ)\times(\ZZ+\beta\ZZ)$. Fix a coset
+$z+\Gamma$ and, for $n=(n_1,n_2)\in\ZZ^2$, put
+\[
+ z_n=z+(\alpha n_1,\beta n_2),\qquad
+ D_n=\{k\in\ZZ^2:z_n+k\in D\},\quad
+ Q_n=\{k\in\ZZ^2:z_n+k\in Q\}.
+\]
+Every point of the coset has a unique representation $z_n+k$.
+We form a bipartite graph with left vertices $(n,k)$ for $k\in D_n$
+and right vertices $(n,k)$ for $k\in Q_n$. A point in $D\cap Q$
+gives two vertices. Call the vertices with a fixed $n$ a \emph{cluster}.
+Figure~\ref{fig:clusters} illustrates two possible clusters.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{.47\linewidth}
+\centering
+\begin{tikzpicture}[x=.54cm,y=.54cm]
+ \foreach \t in {-4,-3,-2,-1,0,1,2,3,4} {
+   \draw[black!13,very thin] (\t,-4.8)--(\t,4.8) (-4.8,\t)--(4.8,\t);
+ }
+ \draw[diskink,line width=.85pt] (0,0) circle[radius=1.950791cm];
+ \draw[squareink,line width=.85pt] (4.5,-.5)--(.5,4.5)--(-4.5,.5)--(-.5,-4.5)--cycle;
+ \foreach \p in {(-3,-1),
+   (-3,0),
+   (-3,1),
+   (-2,-2),
+   (-2,-1),
+   (-2,0),
+   (-2,1),
+   (-2,2),
+   (-1,-3),
+   (-1,-2),
+   (-1,-1),
+   (-1,0),
+   (-1,1),
+   (-1,2),
+   (-1,3),
+   (0,-3),
+   (0,-2),
+   (0,-1),
+   (0,0),
+   (0,1),
+   (0,2),
+   (0,3),
+   (1,-3),
+   (1,-2),
+   (1,-1),
+   (1,0),
+   (1,1),
+   (1,2),
+   (1,3),
+   (2,-2),
+   (2,-1),
+   (2,0),
+   (2,1),
+   (2,2),
+   (3,-1),
+   (3,0),
+   (3,1)} \fill[pointink] \p circle[radius=1.7pt];
+ \foreach \p in {(-3,-2),(-3,2),(-2,-3),(-2,3),(2,-3),(2,3),(3,-2),(3,2)} \draw[draw=diskink,fill=white,line width=.95pt] \p circle[radius=2.05pt];
+ \foreach \p in {(-4,0),(0,-4),(0,4),(4,0)} \fill[squareink] \p ++(-2.1pt,-2.1pt) rectangle ++(4.2pt,4.2pt);
+\end{tikzpicture}\par
+\small $z_n=(0,0)$,\quad $(45,41)$
+\end{minipage}\hfill
+\begin{minipage}{.47\linewidth}
+\centering
+\begin{tikzpicture}[x=.54cm,y=.54cm]
+ \foreach \t in {-4.5,-3.5,-2.5,-1.5,-0.5,0.5,1.5,2.5,3.5,4.5} {
+   \draw[black!13,very thin] (\t,-4.8)--(\t,4.8) (-4.8,\t)--(4.8,\t);
+ }
+ \draw[diskink,line width=.85pt] (0,0) circle[radius=1.950791cm];
+ \draw[squareink,line width=.85pt] (4.5,-.5)--(.5,4.5)--(-4.5,.5)--(-.5,-4.5)--cycle;
+ \foreach \p in {(-3.5,-0.5),
+   (-3.5,0.5),
+   (-2.5,-1.5),
+   (-2.5,-0.5),
+   (-2.5,0.5),
+   (-2.5,1.5),
+   (-1.5,-2.5),
+   (-1.5,-1.5),
+   (-1.5,-0.5),
+   (-1.5,0.5),
+   (-1.5,1.5),
+   (-1.5,2.5),
+   (-0.5,-3.5),
+   (-0.5,-2.5),
+   (-0.5,-1.5),
+   (-0.5,-0.5),
+   (-0.5,0.5),
+   (-0.5,1.5),
+   (-0.5,2.5),
+   (-0.5,3.5),
+   (0.5,-3.5),
+   (0.5,-2.5),
+   (0.5,-1.5),
+   (0.5,-0.5),
+   (0.5,0.5),
+   (0.5,1.5),
+   (0.5,2.5),
+   (0.5,3.5),
+   (1.5,-2.5),
+   (1.5,-1.5),
+   (1.5,-0.5),
+   (1.5,0.5),
+   (1.5,1.5),
+   (1.5,2.5),
+   (2.5,-1.5),
+   (2.5,-0.5),
+   (2.5,0.5),
+   (2.5,1.5),
+   (3.5,-0.5),
+   (3.5,0.5)} \fill[pointink] \p circle[radius=1.7pt];
+ \foreach \p in {(-2.5,-2.5),(-2.5,2.5),(2.5,-2.5),(2.5,2.5)} \draw[draw=diskink,fill=white,line width=.95pt] \p circle[radius=2.05pt];
+ \foreach \p in {(-4.5,0.5),(-0.5,-4.5),(0.5,4.5),(4.5,-0.5)} \fill[squareink] \p ++(-2.1pt,-2.1pt) rectangle ++(4.2pt,4.2pt);
+\end{tikzpicture}\par
+\small $z_n=(1/2,1/2)$,\quad $(44,44)$
+\end{minipage}
+\caption{The pair of counts is $(|D_n|,|Q_n|)$. A filled dot lies in both
+sets, an open circle in the disk alone and a small square in the square
+alone. On the right, the closed square contains three more points than
+its half-open counterpart.}
+\label{fig:clusters}
+\end{figure}
+
+From a left vertex $(n,k)$ draw edges to the following right vertices
+whenever they exist. Their order corresponds to \eqref{vectors}.
+\begin{equation}\label{edges}
+ (n,k),\quad (n,k+e_1),\quad (n,k+e_2),\quad
+ (n-e_1,k-e_1),\quad (n-e_2,k-e_2).
+\end{equation}
+For example, the fourth endpoint represents the point
+$z_n+k-(1+\alpha)e_1$. Thus the first three moves stay in one
+cluster, while the last two connect neighboring clusters in a fixed
+direction.
+
+A \emph{fractional perfect matching} assigns each edge a weight in
+$[0,1]$ so that the incident weights at each vertex sum to one.
+The total outgoing weight from a cluster, less its incoming weight,
+must then equal
+\[
+ f(n)=|D_n|-|Q_n|.
+\]
+We shall use signed flows on the edges $n\to n-e_i$ of the index
+grid. The condition we need is
+\begin{equation}\label{scalar}
+ \divg F(n):=\sum_{i=1}^2\big(F_i(n)-F_i(n+e_i)\big)=f(n),
+ \qquad |F_i(n)|\le\tfrac32 .
+\end{equation}
+Section~\ref{local} constructs a fractional perfect matching from
+any such flow. The rest of the proof establishes the existence of
+the flow for every $z$.
+
+\subsection{Selecting the five sets}\label{rule}
+
+\begin{lemma}\label{matching}
+If every coset graph has a fractional perfect matching, then the
+five translations in \eqref{vectors} suffice.
+\end{lemma}
+\begin{proof}
+Work first within a single coset. Impose the vertex equations on any finite collection of vertices,
+retaining all edges incident to them. A fractional solution on this
+finite graph yields a zero-one solution. To see this, keep only edges
+of weight strictly between zero and one. No constrained vertex has
+degree one in this subgraph. If there is a cycle, it has even length,
+so we may add and subtract the same amount alternately along it.
+Otherwise take a path between two leaves of a nontrivial tree.
+Both leaves are unconstrained, so the same operation is possible.
+In each case increase the amount until one weight reaches zero or one.
+All required equations are preserved and the number of fractional
+edges decreases. Iteration proves finite feasibility.
+
+Fix a well-order of $\RR^2$ and choose the least $z$ in each coset.
+Within a coset order the existing edges $E(n,k,j)$ of type
+$j\in\{0,\ldots,4\}$ lexicographically by
+\[
+ \big(\max(\|n\|_\infty,\|k\|_\infty),n_1,n_2,k_1,k_2,j\big).
+\]
+Every edge has only finitely many predecessors. For a finite
+assignment $p$ of zeros and ones to edges, let $\mathcal C(p)$ mean
+that for every positive integer $m$ there is an extension satisfying
+the zero-one vertex equations for all vertices with
+$\max(\|n\|_\infty,\|k\|_\infty)\le m$. For each $m$ only the assigned
+edges and those incident to the specified vertices need be considered.
+
+Start with $p$ empty. For the next edge $E$, assign $x_E=0$ if
+$\mathcal C(p\cup\{E\mapsto0\})$ holds, and $x_E=1$ otherwise.
+The predicate holds initially by finite feasibility. If both choices
+failed, the larger of the two witnessing values of $m$ would
+contradict $\mathcal C(p)$. The predicate therefore persists.
+Each vertex has finite degree, so its equation holds as soon as all
+incident edges have been assigned. This defines a perfect matching.
+
+With $\mathcal Z$ the set of chosen representatives, set
+\begin{equation}\label{pieces}
+ P_j=\bigcup_{z\in\mathcal Z}
+ \{z_n+k:n\in\ZZ^2,\ k\in D_n,\ E(n,k,j)\text{ exists and }x_{E(n,k,j)}=1\}.
+\end{equation}
+The two vertex classes give $D=\bigsqcup_{j=0}^4P_j$ and
+$Q=\bigsqcup_{j=0}^4(P_j+t_j)$, respectively.
+\end{proof}
+
+The universal quantifier over $m$ in this definition need not give a
+finite membership test. For a disk centered at $c$ and a square
+centered at $d$ with common area $A_0$, take
+$\lambda=\sqrt{A_0/41}$ and a rotation $U$ such that
+$d+\lambda UQ$ is the given square. Use the pieces $c+\lambda UP_j$
+and the translation vectors $d-c+\lambda Ut_j$. The rotation fixes the
+choice of coordinates for the entire construction.
+
+\section{From a bounded flow to a matching}\label{local}
+
+We now use the geometry of the five moves. Give each directed pair
+of clusters $(n,n-e_i)$ a total transfer
+\begin{equation}\label{transfer}
+ W_i(n)=6.65+F_i(n)\in[5.15,8.15].
+\end{equation}
+The same constant enters and leaves each cluster in each direction,
+so this shift preserves divergence. The purpose of the weight table
+is to distribute $W_i(n)$ among the edges crossing between the two
+clusters. Such a distribution must be the same when read from
+either end. It must also leave enough freedom to satisfy every
+vertex equation using only the three internal moves.
+
+\begin{proposition}\label{lift}
+For the sets \eqref{objects} and the graph \eqref{edges}, every flow
+satisfying \eqref{scalar} gives a fractional perfect matching.
+\end{proposition}
+
+\subsection{Weights shared by adjacent clusters}
+
+For the directed pair $(n,n-e_i)$ consider the ordered quadruple
+\[
+ (D_n,Q_n,D_{n-e_i},Q_{n-e_i}).
+\]
+Apply a common integer translation so that the minima of the two
+coordinates in the first set are both $2$. The first set is nonempty
+since rounding each coordinate of $-z_n$ gives a point within
+$\sqrt2/2$ of the disk center after adding $z_n$. Encode each
+translated set by a bit mask, with bit $11x+y$ for $(x,y)$ and the
+least significant bit numbered zero. The finite check verifies
+that all translated indices lie in $\{0,\ldots,10\}^2$. The key is the
+axis number $i-1$ followed by the four masks.
+
+In \texttt{weights.txt} each row contains a key with hexadecimal masks,
+the number $s$ of available crossing edges and $s$ pairs of decimal
+integers $(u_j,v_j)$. An edge is available precisely for
+$k\in D_n$ with $k-e_i\in Q_{n-e_i}$. List these $k$ in increasing
+order of their source bit. Translation changes all bit numbers by
+the same additive constant, so both the key and the order are
+independent of the common origin.
+
+Let $D_*=18\,000\,000$. The verifier checks uniqueness of the keys,
+$0\le u_j,v_j\le D_*$ and
+\[
+ \sum_j u_j=\frac{103}{20}D_*,\qquad
+ \sum_j v_j=\frac{163}{20}D_*.
+\]
+At $m=F_i(n)+3/2\in[0,3]$, give crossing edge $j$ the weight
+\begin{equation}\label{linear}
+ w_j(m)=\frac{(3-m)u_j+m v_j}{3D_*}.
+\end{equation}
+Their sum is $5.15+m=W_i(n)$. Each weight depends only on the
+directed pair and its transfer, even when the pair is taken from
+two different local configurations.
+
+\subsection{A finite set of transportation problems}
+
+For the central cluster $n$, denote by $m_1,m_2$ the parameters of
+its two outgoing transfers and by $m_3,m_4$ those of the two incoming
+transfers, in coordinate order. They lie in the polytope
+\begin{equation}\label{poly}
+ 0\le m_j\le3,\qquad m_1+m_2-m_3-m_4=|D_n|-|Q_n|.
+\end{equation}
+At each left vertex subtract all outgoing crossing weights from one.
+At each right vertex subtract all incoming crossing weights from one.
+The resulting supplies and demands are affine in the four parameters.
+Their totals agree by \eqref{poly} and \eqref{transfer}. We require
+nonnegativity and a transportation plan on the existing internal
+edges $k\mapsto k,k+e_1,k+e_2$.
+
+For example, in the left panel of Figure~\ref{fig:clusters}, the
+discrepancy is $45-41=4$. The tuple $(3,3,2,0)$ gives outgoing
+weight $8.15+8.15$ and incoming weight $7.15+5.15$. Both sides
+then have $28.7$ units left to match. Equality of these totals alone
+does not guarantee that the internal edges can carry the weights.
+
+It suffices to test vertices of \eqref{poly}. Indeed, a convex
+combination of feasible plans gives a plan for the corresponding
+convex combination of the parameters. If two parameters are strictly
+between their endpoints, they can be perturbed in both directions
+while preserving the equality, so the point is not a vertex.
+With at most one interior parameter the equality forces that parameter
+to be integral. Thus we test every tuple in $\{0,1,2,3\}^4$ satisfying
+\eqref{poly} with at most one entry in $\{1,2\}$.
+
+\subsection{Covering all phases, including ties}\label{cover}
+
+A local configuration consists of the central cluster and its four
+neighbors. Subtract a common integer vector from their phases so that
+the central phase is $z'\in[0,1]^2$. The phases to examine are
+\[
+ y_h=z'+(\alpha h_1,\beta h_2),\qquad
+ h=0,-e_1,-e_2,e_1,e_2.
+\]
+Only $y_h+k$ with $k\in[-5,5]^2\cap\ZZ^2$ need be tested. The
+coordinates of $y_h$ lie in $[-0.157,1.157]$, and both shapes lie
+in $[-4.5,4.5]^2$. With $H_0=2^{40}$ the enclosures verified in
+\texttt{constants.py} are, for $\rho\in\{\alpha,\beta\}$,
+\begin{align*}
+ 1271795783761&<H_0(1+\rho)<1271795783762,\\
+ 14349402264900&<H_0R^2<14349402264901.
+\end{align*}
+All coordinate intervals in the following subdivision have endpoints
+with denominator $H_0$.
+
+The routine \texttt{cover} in \texttt{local.cpp} starts with the
+closed unit square and recursively divides a box into its four
+closed quadrants. For each box it applies the following tests.
+\begin{enumerate}
+\item For the disk, sum the two minima of the coordinate squares
+on their respective intervals, and likewise the two maxima.
+If the upper sum is below the lower bound on $R^2$, include the
+point. If the lower sum exceeds the upper bound on $R^2$, exclude it.
+In all other cases keep both choices.
+\item For the square, enclose $a\cdot y_h$ and $b\cdot y_h$.
+Adding an integer vector $k$ changes each projection by an integer.
+Consequently each projected membership test is constant between
+consecutive half-integers. If no half-integer occurs in an interval,
+use the integer in that open gap as representative. If exactly one
+occurs, keep the half-integer and both neighboring integers.
+Use a single choice for all points having the same $h$ and projection
+direction. If at least two half-integers occur, subdivision is mandatory.
+\item Unless subdivision is mandatory, stop if at most one test is
+undecided or the depth is $19$. Enumerate all combinations of the
+undecided choices, including the equality alternatives. Otherwise
+subdivide, reporting failure if subdivision is still mandatory at
+depth $19$.
+\end{enumerate}
+Every actual phase belongs to a box at each stage and its choices
+are included at a leaf. Including combinations that cannot occur
+together only enlarges the set of tests. Before removing duplicates,
+the verifier translates the five clusters together using the central
+disk. It normalizes each directed pair again using its own source disk
+when reading the table.
+
+\subsection{Integer verification and proof of the proposition}
+
+For every configuration and parameter tuple just described,
+\texttt{verify\_local} multiplies all weights by $3D_*=54\,000\,000$.
+Equation~\eqref{linear} then gives integer weights. It checks that each
+residual supply and demand lies between $0$ and $3D_*$ and that the two
+totals agree. Connect a source to all left vertices and all right
+vertices to a sink, using these residual amounts as capacities.
+Give each available internal edge capacity $3D_*$. Starting with
+zero flow, augment along paths found by breadth-first search in the
+residual graph, including reverse arcs, as in the Edmonds--Karp
+algorithm \cite{EK}. Each augmentation has positive
+integral value. The test succeeds only if it sends the full supply.
+
+The subdivision yields $869\,092$ leaves and $17\,564$ distinct
+configurations. All $5\,636$ directed types in the table are used,
+and all $151\,290$ transportation tests succeed. In particular the
+test requires a table entry for each directed type encountered and
+verifies its number of edges.
+
+The $358\,428$ numerators are shared variables in a single feasibility
+problem. Fixing them globally allows the networks to be tested
+separately. No optimality property is required.
+
+\begin{proof}[Proof of Proposition~\ref{lift}]
+Use \eqref{linear} on every crossing edge. The cover includes every
+cluster of the orbit. At each cluster, convexity and the integer tests
+supply internal weights completing the vertex equations. The internal
+edges are disjoint between clusters and the crossing weights agree
+at both ends. This gives a fractional perfect matching.
+\end{proof}
+
+\section{Finite cuts and Gaussian flux}\label{flow}
+
+To obtain the flow $F$ required by Proposition~\ref{lift}, it suffices
+to bound the discrepancy on finite sets. We estimate it using a
+particular solution $G$ of the divergence equation, which need not
+itself satisfy the capacity bound.
+
+\subsection{The cut criterion}
+
+For finite $E\subset\ZZ^2$, let $\partial E$ consist of the unoriented
+nearest-neighbor edges having exactly one endpoint in $E$.
+
+\begin{lemma}\label{cuts}
+A flow as in \eqref{scalar} exists if and only if for every finite $E$,
+\begin{equation}\label{cut}
+ \left|\sum_{n\in E}f(n)\right|\le\tfrac32|\partial E|.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Summing the divergence proves necessity. Conversely, impose the
+equations in a finite box. Identify all outside endpoints of its
+boundary edges with a single vertex, keeping parallel edges. Assign
+this vertex the negative of the total charge $f$ in the box.
+Each grid edge has capacity $3/2$ in each direction. Join a source
+to every positive vertex with capacity its charge and every negative
+vertex to a sink with capacity the absolute value of its charge.
+
+For a source--sink cut, let $U$ be the grid vertices on the source
+side, possibly including the identified vertex. The cut capacity
+minus the total positive charge is the outward capacity of $U$ minus
+its net charge. This is nonnegative by \eqref{cut}, applied to $U$
+if it omits the identified vertex and to its complement otherwise.
+The finite max-flow min-cut theorem \cite{FF} gives a flow saturating
+all source arcs and hence all sink arcs. Taking the difference of
+the two flows on each grid edge gives signed values in $[-3/2,3/2]$
+with the prescribed divergence in the box.
+
+Restore the outside endpoints and extend by zero on all unused edges.
+Along an exhaustion by boxes, take a diagonal subsequence converging
+on every edge. Each equation involves just four edges and eventually
+holds throughout the subsequence, so it holds in the limit.
+\end{proof}
+
+\subsection{Dual walks}
+
+Label the dual vertex $(i-1/2,j-1/2)$ by $n=(i,j)$. Give each directed
+dual step the signed flux of $G$ crossing it from right to left.
+Figure~\ref{fig:dual} records the convention. The value changes sign
+under reversal. A walk may repeat vertices and edges or immediately
+retrace a step.
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}{.52\linewidth}
+\centering
+\begin{tikzpicture}[x=1.05cm,y=1.05cm,>=Stealth,font=\small]
+ \foreach \i in {-1,1}{
+   \draw[black!18] (-1.95,\i)--(1.95,\i) (\i,-1.75)--(\i,1.75);
+   \draw[squareink,line width=1pt,->] (.96,\i)--(-.92,\i);
+   \draw[squareink,line width=1pt,->] (\i,.96)--(\i,-.92);
+   \foreach \j in {-1,1} \fill[pointink] (\i,\j) circle[radius=1.9pt];
+ }
+ \foreach \x/\y in {0/1.9,0/-1.9,1.9/0,-1.9/0}
+    \draw[diskink,line width=.9pt,->] (0,0)--(\x,\y);
+ \fill[diskink] (0,0) circle[radius=2pt];
+ \node[above right] at (1,1) {$n$};
+ \node[above left] at (-1,1) {$n-e_1$};
+ \node[below right] at (1,-1) {$n-e_2$};
+ \node[below left] at (-1,-1) {$n-e_1-e_2$};
+\end{tikzpicture}
+\end{minipage}%
+\begin{minipage}{.46\linewidth}
+\centering\small\renewcommand{\arraystretch}{1.22}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Step from $n$ & Signed flux\\
+\midrule
+Up    & $ G_1(n)$\\
+Down  & $-G_1(n-e_2)$\\
+Right & $-G_2(n)$\\
+Left  & $ G_2(n-e_1)$\\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{The four arrows from the center are dual steps. The other
+arrows give the positive orientations of the primal edges. The upper
+right primal vertex and the central dual vertex have the same label.}
+\label{fig:dual}
+\end{figure}
+
+\begin{lemma}\label{walk-test}
+Suppose $\divg G=f$. If every dual walk of a fixed length $L\ge1$
+has total signed flux at most $3L/2$, then \eqref{cut} holds.
+\end{lemma}
+\begin{proof}
+Repeat any directed closed walk of length $m$ periodically and
+sum the bounds for the $m$ windows of length $L$ beginning in one
+period. Each step occurs $L$ times, even when $m<L$. Thus the total
+flux of the closed walk is at most $3m/2$.
+
+Traverse clockwise the unit squares centered at points of $E$.
+The flux across the boundary of one square is the divergence at
+its center. Cancel oppositely directed common sides. The remaining
+directed edges have equal indegree and outdegree at every dual
+vertex, so they split into closed walks. Their total length is
+$|\partial E|$ and their total flux is $\sum_{n\in E} f(n)$.
+Apply the preceding bound in both orientations.
+\end{proof}
+
+\subsection{The boundary contribution of the square}\label{closed}
+
+Define the periodic disk discrepancy $d$ and the square excess $q$ by
+\[
+ d(y)=\sum_{k\in\ZZ^2}\one_D(y+k)-41,\qquad
+ q(n)=|Q_n|-41,\qquad f(n)=d(z_n)-q(n).
+\]
+Writing $\{x\}$ for fractional part, we have
+\begin{equation}\label{square}
+ q(n)=\one_{\{\{a\cdot z_n\}=1/2\}}+
+       \one_{\{\{b\cdot z_n\}=1/2\}}+
+       \one_{\{z_n\equiv(1/2,1/2)\bmod\ZZ^2\}} .
+\end{equation}
+Indeed, $[-1/2,1/2)a+[-1/2,1/2)b$ is a fundamental domain for
+$\ZZ a+\ZZ b$, of index $41$ in $\ZZ^2$. It contains one point
+from each of the $41$ cosets of this sublattice in $z_n+\ZZ^2$.
+To restore the half-open side on $a\cdot x=41/2$, solve
+$a\cdot k=41/2-a\cdot z_n$. Since $5,4$ are coprime, solutions exist
+exactly when the right side is integral, and successive solutions
+differ by $b$. A half-open segment of length $|b|$ then contains
+exactly one point. The other half-open side is treated in the same
+way. The last missing point is $(a+b)/2=(1/2,9/2)$.
+
+Each indicator in \eqref{square} is nonzero at most once on the
+orbit. For instance, two occurrences of the first would imply
+$5\alpha\,\Delta n_1+4\beta\,\Delta n_2\in\ZZ$, forcing both
+differences to vanish. The other cases follow from the same rational
+independence. Thus $\sum_n q(n)\le3$, with multiplicities included.
+These conclusions also hold with $\alpha$ and $\beta$ interchanged.
+
+\subsection{A solution of the divergence equation}\label{heat}
+
+We average in the index grid with the masses of a Gaussian on unit
+cells. For $t>0$ put
+\[
+ g_t(x)=\frac{\e^{-x^2/(2t^2)}}{\sqrt{2\pi}\,t},\qquad
+ U_t(i)=\int_{-1/2}^{1/2}g_t(i+s)\dd s,\qquad
+ V_t(i)=\frac{i+1/2}{t}g_t(i+1/2).
+\]
+For a bounded sequence $p$ on $\ZZ^2$ let $S_t p,J_t^1p,J_t^2p$
+act by summing $p(n+(i,j))$ over $i,j\in\ZZ$ against the respective
+kernels
+\[
+ U_t(i)U_t(j),\qquad V_t(i)U_t(j),\qquad U_t(i)V_t(j).
+\]
+Differentiating the cell mass gives
+$\partial_t U_t(i)=V_t(i-1)-V_t(i)$. Reindexing the sums yields
+\begin{equation}\label{heat-div}
+ \divg(J_t^1p,J_t^2p)(n)=-\partial_t S_t p(n).
+\end{equation}
+Gaussian decay justifies termwise differentiation on compact
+subintervals of $(0,\infty)$.
+
+As $t\downarrow0$, $S_t p(n)\to p(n)$ because $U_t$ concentrates at
+zero. As $t\to\infty$, $S_tq(n)\to0$ by finite support. We also have
+$S_td(n)\to0$, writing $d$ for the sequence $n\mapsto d(z_n)$
+when it is the argument of an operator. Indeed, each nonconstant
+torus character with frequency $(k,l)$ induces a noninteger frequency
+$\omega=k\alpha$ or $l\beta$ in at least one coordinate. In that
+coordinate summation by parts bounds the average in modulus by
+\[
+ \frac{\sum_i|U_t(i)-U_t(i-1)|}{|1-\e^{2\pi\ii\omega}|}
+ =\frac{2U_t(0)}{|1-\e^{2\pi\ii\omega}|}\longrightarrow0 .
+\]
+The equality uses symmetry and unimodality. Uniform approximation by
+trigonometric polynomials gives convergence to the torus mean for
+continuous functions. The discontinuities of $d$ on a fundamental
+square lie in finitely many circular arcs. Continuous upper and
+lower approximations with arbitrarily small integral gap follow,
+for example, by replacing the disk indicator with radial cutoffs in
+a thin annulus before periodization. The mean of $d$ is
+$\operatorname{area}(D)-41=0$, proving the claim at every phase.
+
+Set $T=192$. For $x=i+1/2$ define
+\begin{equation}\label{kernel}
+ K_T(i,j)=\frac1{2\pi}\int_{j-1/2}^{j+1/2}
+ \frac{x}{x^2+y^2}\exp\!\left(-\frac{x^2+y^2}{2T^2}\right)\dd y .
+\end{equation}
+Write $K_{T,1}(i,j)=K_T(i,j)$, $K_{T,2}(i,j)=K_T(j,i)$ and
+use $T=\infty$ to denote replacement of the exponential by one.
+Since $\int_0^T t^{-3}\e^{-r^2/(2t^2)}\dd t
+=r^{-2}\e^{-r^2/(2T^2)}$ for $r>0$, we have
+$K_T(i,j)=\int_0^T V_t(i)U_t(j)\dd t$.
+For finite $T$ these integrals are absolutely summable in $i,j$
+by \eqref{kernel} and $|x|\ge1/2$. Each integrand has constant
+sign in $t$, which also gives summability of the absolute integrals.
+
+We include the entire square correction in the first of two terms,
+\begin{align}
+ G_i^0(n)&=\sum_{v\in\ZZ^2}K_{T,i}(v)d(z_{n+v})
+             -\sum_{v\in\ZZ^2}K_{\infty,i}(v)q(n+v),\label{small-flow}\\
+ H_i(n)&=\int_T^\infty J_t^i d(n)\dd t,\qquad
+ G_i(n)=G_i^0(n)+H_i(n).\label{large-flow}
+\end{align}
+The sum involving $q$ has at most three nonzero terms.
+Proposition~\ref{prop:tail} below gives absolute convergence of the
+integral defining $H_i$. It follows by integrating \eqref{heat-div}
+and using the two limits of $S_t$ that $\divg G=f$.
+
+\subsection{Two estimates suffice}\label{targets}
+
+Fix $L=44$. We show how to combine the short-time and long-time
+estimates before proving them. We will need
+\begin{align}
+ &\text{mean signed flux of }G^0+(0.37,0.37)
+   \text{ on every }L\text{-step walk}\ \le1.2585,\label{target1}\\
+ &|H_i(n)|\le0.61,\qquad |H_i(n)-H_i(n')|\le12T^{-4/3}
+          \quad (|n-n'|=1).\label{target2}
+\end{align}
+The first estimate must hold for either ordering of $\alpha,\beta$.
+
+\begin{lemma}\label{combine}
+Under \eqref{target1} and \eqref{target2} the mean signed flux of
+$G$ on any $44$-step walk is at most $1.4985$.
+\end{lemma}
+\begin{proof}
+The label used for each evaluation of a component of $H$ is the
+label of one endpoint of the step. Thus any two labels used by the
+walk are at grid distance at most $44$. For each component, the
+range of sampled values has length at most
+$44\cdot12T^{-4/3}<0.48$. There is a constant
+$c_i\in[-0.37,0.37]$ within $0.24$ of every sampled value. Indeed,
+$[\max H_i-0.24,\min H_i+0.24]$ on the sampled set intersects
+$[-0.37,0.37]$ by \eqref{target2}. Take $c_i=0$ for an unused
+component. Replacing $H$ by $c$ costs at most $0.24$ per step.
+
+For a fixed walk the total flux of $G^0+c$ is affine in $c$, so it
+suffices to treat the four corners of the box. Rotate both grids
+and the phase by $U(x,y)=(-y,x)$, interchanging the two step sizes.
+The shapes $D,Q$ are invariant. The primal label $n$ goes to $Un$
+and the dual label $n$ to $Un+e_1$. With primes denoting rotated
+quantities, $z'_{Un}=Uz_n$ and $q'(Un)=q(n)$. The symmetries
+$K_T(-i-1,j)=-K_T(i,j)$ and $K_T(i,-j)=K_T(i,j)$ also hold for
+$T=\infty$. Changing variables in \eqref{small-flow} gives
+\[
+ (G^0_2)'(Un)=G^0_1(n),\qquad
+ (G^0_1)'(Un+e_1)=-G^0_2(n).
+\]
+A positive horizontal primal edge becomes a positive vertical edge.
+A positive vertical edge becomes the reverse of the horizontal
+edge $Un+e_1\to Un$. Thus sending $c$ to $Uc$ preserves each signed
+flux. Applying this symmetry to the exact kernels before truncation
+reduces every corner to \eqref{target1}. Adding $0.24$ gives the
+asserted bound.
+\end{proof}
+
+\section{A uniform bound for short times}\label{near}
+
+The disk count can jump when the phase changes by an arbitrarily
+small amount. We therefore enclose the count on a whole box of
+phases. The key is to follow the same box, enlarged to allow for
+the error in the translation lengths, throughout a walk.
+
+\begin{proposition}\label{short-bound}
+Along any dual walk of length $L=44$, the mean signed flux of
+$G^0+(0.37,0.37)$ is at most $1.2585$. This holds for both
+orderings of $\alpha,\beta$.
+\end{proposition}
+
+We reduce the proposition to the integer inequalities checked by
+\texttt{near.cpp}. Section~\ref{arith} supplies the arithmetic and
+truncation estimates, and Section~\ref{results} gives the finite
+maxima.
+
+\subsection{A common grid for a walk and its neighborhoods}
+
+Put
+\[
+ P=6765,\quad Q_*=43174,\quad K=6T=1152,\quad
+ J=64,\quad \epsilon=12\cdot10^{-6}.
+\]
+For $j\in\ZZ$ and $n\in\ZZ^2$ define
+\[
+ \tau(j)=\frac{2(Pj\bmod Q_*)+1-Q_*}{2Q_*},
+ \qquad y_n^*=(\tau(n_1),\tau(n_2)).
+\]
+The residue is taken in $[0,Q_*)$. Since $\gcd(P,Q_*)=1$, the
+values of $\tau$ in one period are the midpoints of the $Q_*$
+equal subintervals of $[-1/2,1/2]$. Consecutive labels advance by
+$P/Q_*$ modulo one.
+
+Fix a walk starting at the dual label $n_0$. Choose a grid label
+$m_0$ with each coordinate of $y_{m_0}^*$ within $1/(2Q_*)$ of
+the corresponding coordinate of $z_{n_0}$ modulo one. Whenever
+$\lVert v\rVert_\infty\le K+L+2$, the coordinate errors between
+$z_{n_0+v}$ and $y_{m_0+v}^*$ modulo one are at most
+\begin{equation}\label{mesh}
+ \frac{1}{2Q_*}+(K+L+2)
+    \max_{\rho\in\{\alpha,\beta\}}\left|\rho-\frac{P}{Q_*}\right|
+ <\epsilon .
+\end{equation}
+Indeed, both step errors are less than $24\cdot10^{-11}$.
+Every edge evaluation uses a label of one of its two endpoints,
+within $L$ steps of the start. Thus \eqref{mesh} holds simultaneously
+at every label needed for the truncated sums along this walk.
+We lift the grid walk to $\ZZ^2$ starting from $m_0$ and write
+$\nu(n)=n_0+n-m_0$ for the actual label corresponding to a lifted
+grid label $n$. Only the grid weights are taken periodically.
+
+\subsection{Enclosing the disk contribution}
+
+For each $n$, form integers $\ell(n),u(n)$ such that
+\[
+   \ell(n)\le d(y)\le u(n)
+   \quad\text{for all } y\in y_n^*+[-\epsilon,\epsilon]^2
+                          \pmod{\ZZ^2}.
+\]
+Periodicity allows the box to be lifted intact to the plane, even
+when it crosses the boundary of a fundamental domain. For an offset
+$k\in[-4,4]^2\cap\ZZ^2$, write $s=y_n^*+k$. The least and greatest
+squared distances from the origin in the translated box are
+\[
+ D_-(s)=\sum_{j=1}^2\max\{0,|s_j|-\epsilon\}^2,
+ \qquad
+ D_+(s)=\sum_{j=1}^2(|s_j|+\epsilon)^2 .
+\]
+Let $R_-^2=14349402264900/2^{40}$ and $R_+^2=R_-^2+2^{-40}$,
+so that $R_-^2<R^2<R_+^2$. Count $k$ in the lower sum if
+$D_+(s)\le R_-^2$ and in the upper sum if $D_-(s)\le R_+^2$.
+Subtract $41$ from each sum. No other offset can contribute, since it
+has a coordinate of absolute value at least $5$ before adding the
+phase.
+
+Reflection in either axis preserves the count and the enclosures.
+The routine \texttt{geometry} uses the nonnegative quadrant and the
+common denominator $2Q_*\cdot250000$, for which the half-width has
+numerator $6Q_*$. With the first coordinate and $k$ fixed, either
+test on the second coordinate in $[0,1/2]$ holds on an initial
+interval if $k_2\ge0$ and a final interval if $k_2<0$. Binary search
+therefore finds its endpoints, and summing the interval indicators
+by first differences gives the two counts exactly. The finite check
+gives $-5\le\ell(n)\le u(n)\le5$. Since the boxes cover the torus,
+$|d(y)|\le5$ also holds for the phases outside the truncated sums.
+
+For $\lVert v\rVert_\infty\le K$, let
+$\widetilde K_i(v)=2^{-43}k_i(v)$ be the approximation to
+$K_{T,i}(v)$ from Section~\ref{arith}, with error below $10^{-12}$.
+Set both $\widetilde K_i$ and $k_i$ to zero elsewhere.
+For a sign $\eta\in\{1,-1\}$ define
+\begin{equation}\label{conv}
+ C_{i,\eta}(n)=
+ \frac{\displaystyle
+ \eta\sum_v k_i(v)(\ell+u)(n+v)
+       +\sum_v |k_i(v)|(u-\ell)(n+v)}{2\cdot2^{43}} .
+\end{equation}
+For each summand replace the disk count by the midpoint of its
+interval plus a deviation bounded by the half-width. This gives
+$C_{i,\eta}(n)$ as an upper bound on the signed disk term of
+\eqref{small-flow} with the approximate kernel. The two sums in
+\eqref{conv} are exact integer convolutions with reflected kernels.
+
+\subsection{Accounting for the closed square}
+
+Each of the three events in \eqref{square} occurs at most once on
+the actual orbit. Accordingly, each requires only a maximum over
+its possible locations. Let $\Delta(s)$ denote the distance from
+$s$ to $\ZZ+1/2$. Form the three sets of grid labels
+\begin{align*}
+ \mathcal M_1&=\{n:\Delta(a\cdot y_n^*)\le9\epsilon\},\\
+ \mathcal M_2&=\{n:\Delta(b\cdot y_n^*)\le9\epsilon\},\\
+ \mathcal M_3&=\{n:\max_{j=1,2}\Delta((y_n^*)_j)\le\epsilon\}.
+\end{align*}
+These tests include every true occurrence within the range of
+\eqref{mesh}, since $a,b$ are integral and each has $\ell^1$-norm
+nine. With $M_0=10^6$, put
+\begin{align}
+ b_{h,i,\eta}(n)
+ &=\max\Bigl(\{2500\}\cup
+ \bigl\{\lceil-\eta M_0\widetilde K_i(v)\rceil:
+    \lVert v\rVert_\infty\le J,\ n+v\in\mathcal M_h\bigr\}\Bigr),
+ \label{bonus}\\
+ w_{i,\eta}(n)
+ &=\lceil M_0 C_{i,\eta}(n)\rceil+\eta\,370000+
+       \sum_{h=1}^3 b_{h,i,\eta}(n).
+ \label{near-directed}
+\end{align}
+The minus sign in \eqref{bonus} comes from subtracting $q$.
+The baseline $2500$ covers an absent event and every event outside
+the smaller box. Indeed, for $\lVert v\rVert_\infty>J$ the distance
+in the integral \eqref{kernel} is at least $64.5$, so
+$|K_{\infty,i}(v)|\le1/(2\pi\cdot64.5)<0.0025$.
+Inside the box, $1-\exp(-x)\le x$ for $x\ge0$ gives
+\[
+ |K_{\infty,i}(v)-\widetilde K_i(v)|
+ \le\frac{64.5}{4\pi T^2}+10^{-12}<0.00014 .
+\]
+Taking the maxima independently for the three events and for each
+step can only increase the bound. In particular, simultaneous events
+at a corner are counted with their full multiplicity.
+
+Thus, if the step uses component $i$ at the label $\nu(n)$
+with sign $\eta$, its contribution satisfies
+\[
+ \eta\bigl(G_i^0(\nu(n))+0.37\bigr)
+ \le M_0^{-1}w_{i,\eta}(n)+\varepsilon_{\rm step}.
+\]
+Here $\varepsilon_{\rm step}$ consists only of the omitted disk
+tail, the disk kernel error and the three kernel errors for the square.
+Equation~\eqref{conv} already includes the full uncertainty in the
+disk counts.
+
+\subsection{Maximization over all walks}
+
+Set $\mathcal A_0(n)=0$ on $(\ZZ/Q_*\ZZ)^2$. For $1\le r\le L$, define
+\begin{equation}\label{dp}
+ \mathcal A_r(n)=\max\left\{
+ \begin{aligned}
+ &w_{1,+}(n)+\mathcal A_{r-1}(n+e_2),\\
+ &w_{1,-}(n-e_2)+\mathcal A_{r-1}(n-e_2),\\
+ &w_{2,-}(n)+\mathcal A_{r-1}(n+e_1),\\
+ &w_{2,+}(n-e_1)+\mathcal A_{r-1}(n-e_1)
+ \end{aligned}
+ \right\}.
+\end{equation}
+Here $+$ and $-$ denote $\eta=1$ and $\eta=-1$.
+The four terms correspond to steps up, down, right and left, respectively.
+By conditioning on the first step, $\mathcal A_r(n)$ is the largest total
+integer weight of any $r$-step walk starting at $n$. The recurrence
+imposes no restriction on revisits or reversals.
+
+In each coordinate the verifier covers one period by eight
+consecutive intervals of length $\lceil Q_*/8\rceil=5397$, allowing
+overlap modulo $Q_*$. Each of the $64$ resulting squares is
+extended by $L$ on every side, giving width $5485$. At iteration
+$r$ the computed region omits $r$ layers on each side. All four
+neighbors in \eqref{dp} then lie in the preceding region. To compute
+the weights throughout the extended square, the square events
+are tested with an additional margin $J$ and the disk counts with
+margin $K$. In the cyclic convolution of side $8192$, the requested
+indices start at $K$ and end at $K+5485-1$ in each coordinate.
+Since $5485+2K\le8192$, no requested sum wraps around the array.
+
+The finite test is
+\[
+ \max_n \mathcal A_{44}(n)\le44\cdot1\,258\,000=55\,352\,000.
+\]
+Using the result of Section~\ref{results}, divide this bound by
+$44M_0$. By Section~\ref{near-error} the remaining cost per step satisfies
+\[
+ \varepsilon_{\rm step}\le
+ 2\cdot10^{-6}+5(2K+1)^2\cdot10^{-12}+3\cdot0.00014<0.0005.
+\]
+Thus the mean flux is at most $1.258+0.0005$, proving
+Proposition~\ref{short-bound}.
+
+\section{The Gaussian flow at large times}\label{far}
+
+The two estimates on $H_i$ call for different uses of Fourier analysis.
+Taking absolute values term by term will suffice for the variation from
+one edge to the next. For the size of $H_i$ itself we shall retain
+cancellation over a finite range of times.
+
+\begin{proposition}\label{prop:tail}
+For either ordering of $\rho_1,\rho_2$, all $n\in\ZZ^2$, and $i,j\in\{1,2\}$,
+\begin{equation}\label{J-bound}
+ \begin{aligned}
+ |J_t^i d(n)|&\le 7.5\,t^{-4/3},\\
+ |J_t^i d(n+e_j)-J_t^i d(n)|&\le16\,t^{-7/3}
+ \end{aligned}
+ \qquad(t\ge T=192).
+\end{equation}
+In particular, the integral defining $H_i$ converges absolutely.
+With $M=T2^{14}$ we have
+\[
+ |H_i(n+e_j)-H_i(n)|\le 12T^{-4/3},\qquad
+ \int_M^\infty |J_t^i d(n)|\dd t\le22.5M^{-1/3}<0.154.
+\]
+\end{proposition}
+
+We prove the proposition in stages. The first step deals with the
+discontinuity of the disk indicator. It is essential here to control
+the value assigned to a point on the circle.
+
+\subsection{A pointwise bound for smoothing the disk}
+
+Write $\gamma_h(x,y)=g_h(x)g_h(y)$, let $\sigma$ be arc length measure
+on the circle of radius $R$, and put $C_0=1.26$.
+
+\begin{lemma}\label{lem:smoothing}
+For $0<h\le 10^{-3}$, everywhere in the plane,
+\begin{equation}\label{smooth}
+ \big|\one_D-\one_D*\gamma_h\big|\le C_0h\,(\sigma*\gamma_h).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Displace a point of radius $r_0$ by a random vector of density $\gamma_h$.
+Polar integration gives the density of its new radius as
+\[
+ p(s)=\frac{s}{h^2}\exp\!\left(-\frac{s^2+r_0^2}{2h^2}\right)
+ I_0(sr_0/h^2),\qquad
+ I_0(x)=\frac1{2\pi}\int_{-\pi}^{\pi}\e^{x\cos\theta}\dd\theta.
+\]
+At the original point $\sigma*\gamma_h$ equals $p(R)$, and the
+left side of \eqref{smooth} is the probability of changing membership in $D$.
+
+For $x>0$ we have
+\[
+ 1-\frac1x\le y(x):=\frac{I_0'(x)}{I_0(x)}\le1.
+\]
+The integral gives the upper bound. The expansion
+$I_0(x)=\sum_{m\ge0}(x^2/4)^m/(m!)^2$ gives $y>0$ and
+$y'=1-y^2-y/x$. At a contact with $1-1/x$ for $x>1$ we would have
+$y'=1/x>1/x^2$, precluding a first contact from above.
+
+If $r_0\le R$, the upper bound on $y$ gives, for $s\ge R$,
+\[
+ \frac{p(s)}{p(R)}
+ \le\frac{s}{R}\exp\!\left(-\frac{(s-R)^2}{2h^2}\right).
+\]
+This also follows directly for $r_0=0$. The probability of exiting
+the disk, including when $r_0=R$, is therefore at most
+\[
+ p(R)\int_0^\infty(1+x/R)\e^{-x^2/(2h^2)}\dd x
+ =p(R)h(\sqrt{\pi/2}+h/R).
+\]
+If $r_0>R$, the lower bound on $y$ gives
+$(\log p)'(s)\ge(r_0-s)/h^2$ on $0<s\le R$.
+Consequently $p(s)/p(R)\le\exp(-(R-s)^2/(2h^2))$, and the inward
+probability is at most $p(R)h\sqrt{\pi/2}$.
+Now $\sqrt{\pi/2}+10^{-3}/R<1.26$.
+\end{proof}
+
+On $\TT^2=\RR^2/\ZZ^2$ define
+\[
+ d_h(y)=\sum_{m\in\ZZ^2}(\one_D*\gamma_h)(y+m)-41,\qquad
+ E_h(y)=C_0h\sum_{m\in\ZZ^2}(\sigma*\gamma_h)(y+m).
+\]
+Thus $|d-d_h|\le E_h$ pointwise. Put $\chi=2\pi^2$ and
+$r=\sqrt{k^2+l^2}$ for $(k,l)\in\ZZ^2$. The Fourier coefficients of
+$d_h$ and $E_h$ are respectively $b_r\e^{-\chi h^2r^2}$ and
+$C_0h s_r\e^{-\chi h^2r^2}$, where $b_0=0$, $s_0=2\pi R$, and
+\begin{equation}\label{coeff0}
+ b_r=\frac{R}{r}J_1(2\pi Rr),\qquad
+ s_r=2\pi R J_0(2\pi Rr)\qquad(r>0).
+\end{equation}
+By \eqref{bessel-bound} with $3.61<R<3.62$,
+\begin{equation}\label{amplitude}
+ |b_r|\le0.63\,r^{-3/2},\qquad |s_r|\le3.90\,r^{-1/2}\qquad(r\ge1).
+\end{equation}
+
+\subsection{Poisson summation in the orbit indices}\label{poisson}
+
+Consider $J_t^1d(n)$, keeping the variable $s\in[-1/2,1/2]$ of the
+cell integral in the second coordinate fixed. Write
+\[
+ y=z_n,\qquad y_{ij}=y+(\rho_1 i,\rho_2 j),\qquad
+ X=(i+1/2)/t,\quad Y=(j+s)/t.
+\]
+For either sign $\eta=\pm1$, the integrand multiplied by $\eta$ is at most
+\begin{equation}\label{physical-poisson}
+ \sum_{i,j\in\ZZ}\gamma_t(i+1/2,j+s)
+ \left[\eta X d_h(y_{ij})+\tfrac12(1+X^2)E_h(y_{ij})\right],
+\end{equation}
+since $|X|\le(1+X^2)/2$. The error has been majorized in physical
+space, so we can keep the signs of its Fourier coefficients.
+
+Let $\mathbf e(x)=\exp(2\pi\ii x)$. For $k,l,p,q\in\ZZ$ put
+\[
+ \xi=p-\rho_1k,\qquad \zeta=q-\rho_2l,\qquad
+ u=t\xi,\qquad v=t\zeta,\qquad W=u^2+v^2.
+\]
+For a polynomial times a Gaussian $g$, Poisson summation gives
+\[
+ \sum_{i,j}g(i+c_1,j+c_2)\mathbf e(\rho_1ki+\rho_2lj)
+ =\sum_{p,q}\widehat g(\xi,\zeta)\mathbf e(c_1\xi+c_2\zeta).
+\]
+Differentiating the Gaussian transform shows that multiplication of
+$\gamma_t$ by $X$ or $X^2$ (the first real coordinate divided by $t$,
+or its square) inserts the factor $-2\pi\ii u$ or $1-4\pi^2u^2$,
+respectively. Hence \eqref{physical-poisson} equals
+\begin{equation}\label{series}
+ \sum_{k,l,p,q}\mathbf e(k y_1+l y_2+\xi/2+\zeta s)
+ \e^{-\chi(h^2r^2+W)}
+ \left[-\eta\,2\pi\ii u b_r+C_0h s_r(1-\chi u^2)\right].
+\end{equation}
+For $h,t>0$ the quadratic form in the exponent is positive definite.
+For fixed $h>0$ the series converges absolutely and uniformly on compact
+time intervals in $(0,\infty)$, so we may integrate termwise there.
+Interchanging the coordinates treats $J_t^2$.
+
+For a nearest-neighbor difference, first reindex one sum so the values
+$d(y_{ij})$ agree. Move the kernel by one unit along the relevant axis
+and integrate its derivative. The translation changes only $c_1,c_2$
+in the phase. Up to sign and a factor $1/t$, the derivative of $X\gamma_t$
+has polynomial factor $1-X^2$ or $XY$. For the $d_h$ part the Fourier
+multipliers therefore have modulus at most $4\pi^2W$. For the error,
+majorize the two polynomials in absolute value by $1+X^2$ and
+$(X^2+Y^2)/2$ before Fourier transformation. Their multipliers are
+\begin{equation}\label{diff-symbol}
+ 2(1-\chi u^2),\qquad 1-\chi W.
+\end{equation}
+All ensuing estimates are uniform in the shift and in $s$, each of
+which is integrated over an interval of length one.
+
+\subsection{Weighted lattice sums}\label{theta}
+
+A uniform estimate for the absolute sum of the Fourier terms must allow
+both large physical frequencies and small values of $\xi,\zeta$.
+The continued fractions of the two step sizes control this combination.
+
+\begin{lemma}\label{lem:weighted}
+For $0<\lambda<2$, $a>0$, $b\ge3$, $t\ge192$, and $h>0$,
+\begin{equation}\label{Z}
+ \begin{aligned}
+ \mathcal S_\lambda(a,b)
+ &:=\sum_{\substack{k,l,p,q\in\ZZ\\(k,l)\ne(0,0)}} r^{-\lambda}
+       \e^{-a h^2r^2-bW}
+ \le Z_\lambda(a,b) h^{\lambda-2} t^{-2},\\
+ Z_\lambda(a,b)&=\frac{1.10\,\pi^2\Gamma(1-\lambda/2)}
+ {a^{1-\lambda/2} b}.
+ \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We first show that for $X>0$, $Y=\sqrt b\,t$, and $s=XY$,
+\begin{equation}\label{theta4}
+ \sum_{\substack{k,l,p,q\in\ZZ\\(k,l)\ne(0,0)}}
+ \exp\!\big(-X^2r^2-Y^2(\xi^2+\zeta^2)\big)
+ \le 1.10\,\pi^2/s^2.
+\end{equation}
+
+\smallskip
+\noindent\emph{Lattice geometry.}
+Suppose $X\le Y/50$. For $\rho=\alpha$ or $\beta$, the lattice
+$\{(Xk,Y(p-\rho k)):k,p\in\ZZ\}$ has covolume $s$.
+We claim its shortest nonzero length $d$ satisfies
+\[
+ s/2\le d^2\le 2s/\sqrt3.
+\]
+When $k=0$ and $p\ne0$, the squared length is at least $Y^2$.
+For $1\le |k|\le5$, the bounds $0.156<\rho<0.157$ give
+$\dist(k\rho,\ZZ)\ge0.15$, and $0.15^2Y^2>s/2$.
+
+For $k\ge6$, take consecutive convergents $P_j/Q_j,P_{j+1}/Q_{j+1}$
+with $Q_j\le k<Q_{j+1}$. The vectors $(Q_j,P_j),(Q_{j+1},P_{j+1})$
+form a basis of $\ZZ^2$ by the continued fraction recurrence.
+In this basis the first coordinate of $(k,p)$ cannot vanish, and if
+both coordinates are nonzero they have opposite signs. Since the two
+convergent errors have opposite signs,
+\[
+ |k\rho-p|\ge|Q_j\rho-P_j|
+ =\frac1{Q_j\omega+Q_{j-1}}>\frac1{4Q_j}\ge\frac1{4k}.
+\]
+Indeed $\rho=(P_j\omega+P_{j-1})/(Q_j\omega+Q_{j-1})$ with next
+complete quotient $\omega<3$, since after the initial $6$ every
+partial quotient is at most $2$. Changing signs treats $k\le-6$.
+The squared length is at least $2XY|k|\,|p-\rho k|\ge s/2$.
+Conversely, a shortest vector is primitive and extends to a lattice
+basis. The other basis vector has perpendicular component of length
+$s/d$ and can be reduced to have parallel component of length at most
+$d/2$. Hence $d^2\le d^2/4+s^2/d^2$, proving the claim.
+
+\smallskip
+\noindent\emph{Summing along parallel lines.}
+Set $\vartheta(x)=\sum_{m\in\ZZ}\e^{-xm^2}$. A shifted Gaussian sum
+is maximized at zero shift by Poisson summation, since its Fourier
+coefficients are nonnegative. Summing along the shortest vector first
+bounds the lattice sum by $\vartheta(d^2)\vartheta(s^2/d^2)$.
+
+We use the convexity of $F(v)=\log\vartheta(\e^v)$
+\cite[\S4]{FS}. Here is a short proof. Under the
+probability weights proportional to $\e^{-xm^2}$, $x=\e^v$, we have
+\[
+ F''(v)=x^2\operatorname{Var}(m^2)-x\,\mathbb E(m^2).
+\]
+For $x\ge\pi$, use $\e^{-\pi}<1/23$ and $m^2\ge1+3(m-1)$ for $m\ge1$.
+It follows that
+\[
+ \mathbb E(m^2)\le2\sum_{m\ge1}m^2(1/23)^{1+3(m-1)}
+ =\frac{2(1+23^{-3})}{23(1-23^{-3})^3}<0.1.
+\]
+Since $\mathbb E(m^4)\ge\mathbb E(m^2)$ we obtain $F''(v)\ge0$.
+The identity $\vartheta(x)=\sqrt{\pi/x}\,\vartheta(\pi^2/x)$
+extends convexity to all $x>0$.
+
+For $d^2\in[s/2,2s]$ the logarithm of the product of the two theta
+factors is thus convex in $\log d^2$, with equal values at the endpoints.
+Taking the product for $\rho_1,\rho_2$ and removing just the origin
+bounds the left side of \eqref{theta4} by
+\[
+ [\vartheta(s/2)\vartheta(2s)]^2-1.
+\]
+
+\smallskip
+\noindent\emph{The numerical constant.}
+We use rational majorants, also evaluated in \texttt{constants.py},
+\[
+ E(x)=\left(\sum_{j=0}^{23}\frac{x^j}{j!}\right)^{-1},\qquad
+ V(x)=1+2\left(\sum_{j=1}^4 E(j^2x)+\frac{E(25x)}{1-E(11x)}\right).
+\]
+For $x>0$, $\e^{-x}\le E(x)$ and $\vartheta(x)\le V(x)$ since
+successive squares from $5^2$ onward differ by at least $11$.
+
+For $s\le1$, theta inversion and monotonicity give
+\[
+ \vartheta(s/2)\vartheta(2s)
+ \le(\pi/s)\,\vartheta(2\pi^2)\vartheta(\pi^2/2).
+\]
+The square of the product of the last two factors is below $1.10$ by
+the bound $V$. For $1\le s\le12$ and $j=100,\ldots,1199$, take
+$a_j=j/100$. The rational check
+\[
+ \frac{a_{j+1}^2}{3.14159^2}
+ \left([V(a_j/2)V(2a_j)]^2-1\right)<1.037
+\]
+suffices on $[a_j,a_{j+1}]$ by monotonicity of $\vartheta$.
+For $s\ge12$ put $z=\e^{-s/2}<1/400$. Then
+\[
+ [\vartheta(s/2)\vartheta(2s)]^2-1
+ \le\left(1+\frac{2z}{1-z^3}\right)^2
+     \left(1+\frac{2z^4}{1-z^{12}}\right)^2-1\le5z.
+\]
+For the last inequality divide the middle expression by $z$ and
+evaluate at $1/400$, using nonnegativity of the power series
+coefficients. Now $s^2\e^{-s/2}$ decreases on $[12,\infty)$ and
+$5\cdot12^2/400<1.10\pi^2$.
+
+If instead $X>Y/50$, then $X>6$. Sum over $p,q$ first and retain
+the restriction $(k,l)\ne(0,0)$. The left side of \eqref{theta4}
+is at most
+\[
+ [\vartheta(X^2)^2-1]\vartheta(Y^2)^2
+ \le6\e^{-X^2}\le\frac{1.10\,\pi^2}{2500X^4}
+ \le\frac{1.10\,\pi^2}{X^2Y^2}.
+\]
+Here we used $\vartheta(x)\le1+2\e^{-x}/(1-\e^{-3x})$ and the
+decrease of $X^4\e^{-X^2}$ for $X\ge6$. This proves \eqref{theta4}.
+
+\smallskip
+\noindent\emph{Inserting the power weight.}
+Put $a_*=ah^2$ and $w=\lambda/2$. Write
+$r^{-\lambda}=\Gamma(w)^{-1}\int_0^\infty x^{w-1}\e^{-xr^2}\dd x$.
+By nonnegativity we may interchange sum and integral. Taking $X^2=a_*+x$
+in \eqref{theta4} gives
+\[
+ \mathcal S_\lambda(a,b)
+ \le\frac{1.10\,\pi^2}{bt^2\Gamma(w)}
+ \int_0^\infty\frac{x^{w-1}}{a_*+x}\dd x
+ =\frac{1.10\,\pi^2}{bt^2}a_*^{w-1}\Gamma(1-w)
+\]
+by the beta integral, proving \eqref{Z}.
+\end{proof}
+
+\subsection{Variation and the infinite tail}\label{tail}
+
+\begin{proof}[Proof of Proposition~\ref{prop:tail}]
+For $d>0$ define
+\[
+ \begin{aligned}
+ \Psi(d)&=\max\left(1,\frac{\chi}{d}\e^{-1-d/\chi}\right),\\
+ \mathcal B(a,b,d)
+ &=\frac{0.63\cdot2\pi}{\sqrt{2\e d}}Z_{3/2}(a,b)
+   +4.914\,\Psi(d) Z_{1/2}(a,b).
+ \end{aligned}
+\]
+Here $4.914=C_0\cdot3.90$. For $0\le x\le W$,
+\[
+ \sqrt W\,\e^{-dW}\le(2\e d)^{-1/2},\qquad
+ |1-\chi x|\e^{-dW}\le\Psi(d),\qquad
+ W\e^{-dW}\le(\e d)^{-1}.
+\]
+Thus \eqref{amplitude} and \eqref{Z}, reserving
+$\e^{-(\chi-14)W}$ for the polynomial factors, bound the absolute sum
+of the $r>0$ terms in \eqref{series} by
+$\mathcal B(\chi,14,\chi-14)h^{-1/2}t^{-2}$.
+Indeed the two powers of $h$ are $h^{-1/2}$ and $h\cdot h^{-3/2}$.
+For differences the analogous bound from \eqref{diff-symbol} is
+$\mathcal L h^{-1/2}t^{-3}$, where
+\[
+ \mathcal L=\frac{0.63\cdot4\pi^2}{\e(\chi-10)}Z_{3/2}(\chi,10)
+ +2\cdot4.914\,\Psi(\chi-10)Z_{1/2}(\chi,10).
+\]
+
+For $r=0$ the term $b_0$ vanishes. Set $c_0=C_0\,2\pi R<28.61$.
+The origin $p=q=0$ contributes $c_0 h$ in \eqref{series} and at most
+$2c_0 h/t$ in the difference bound. Relative to these bounds the
+remaining $r=0$ terms cost at most
+\[
+ 2\big(\vartheta(\chi t^2/2)^2-1\big)<10^{-100}
+\]
+by $(1+x)\e^{-x}\le2\e^{-x/2}$ for $x\ge0$ and the majorant $V$ above.
+
+Writing $\mathcal B_*=\mathcal B(\chi,14,\chi-14)$, the rational
+bounds in \texttt{constants.py} give
+\[
+ \mathcal B_*<1.47,\qquad
+ \mathcal B_*/0.3+0.09c_0<7.40,\qquad
+ \mathcal L/0.3+0.18c_0<15.90.
+\]
+In particular, the bounds $\Gamma(1/4)<3.626$ and $\Gamma(3/4)<1.226$
+follow by integrating the degree-$100$ Taylor majorant of $\e^{-x}$
+against $x^{s-1}$ on $[0,16]$ for $s=1/4,3/4$ and bounding the tail
+by $\e^{-16}$.
+
+Balancing the contributions $h$ and $h^{-1/2}t^{-2}$, take
+$h=0.09\,t^{-4/3}<10^{-3}$. Applying the bounds to both signs and
+integrating in $s$ proves \eqref{J-bound}. Integration in $t$ gives
+the two remaining assertions.
+\end{proof}
+
+\section{Cancellation on finite time intervals}\label{blocks}
+
+Integrating $7.5t^{-4/3}$ from $T$ would give a bound exceeding $3$.
+To obtain the required bound $0.61$ for $|H_i|$, we integrate
+\eqref{series} over each dyadic interval up to $M$ before taking
+absolute values. Within each interval we also retain the dependence
+of whole families of terms on a common phase.
+
+\subsection{Choice of scales and enumeration of frequencies}
+
+For $j=0,\ldots,13$, let $A=T2^j$. On $[A,2A]$ use the fixed width
+$h=1/H$ in \eqref{smooth}. The last column of each group below
+gives the number $n_*$ of mesh points per coordinate used for interpolation.
+\begin{center}
+\begin{tabular}{@{}rrr@{\hspace{4em}}rrr@{}}
+\toprule
+$j$&$H$&$n_*$&$j$&$H$&$n_*$\\
+\midrule
+0&251738&256&7&129912889&512\\
+1&634340&256&8&300079970&512\\
+2&1598437&256&9&756154143&512\\
+3&4027810&256&10&1633190608&512\\
+4&8931511&512&11&3600959645&512\\
+5&22505998&512&12&8065644189&512\\
+6&56711561&512&13&15243112342&512\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every row $h>0.004A^{-4/3}$, $Ah<0.001$ and $AH\,2^{-92}<10^{-11}$.
+For the finite computations we may use the same rational approximation
+on the two axes,
+\[
+ \rho_*=\frac{42061561\cdot2^{64}+9590152638306911157}{2^{92}},
+ \qquad \rho_*<\alpha,\beta<\rho_*+2^{-92}.
+\]
+The rational checks in \texttt{constants.py} establish these inequalities.
+Only the enumeration and the approximated coefficients use $\rho_*$.
+The character phases in \eqref{series} still use $\rho_1,\rho_2$.
+
+Starting with $g_1=(6,1)$ and $g_2=(13,2)$, replace the pair by
+$(g_2,g_1+g_2)$ while the square of the first entry of $g_2$ is
+less than $AH$. The resulting vectors $g_i=(d_i,c_i)$ have determinant
+of absolute value one. For each $i$ the integer checks give
+\[
+ d_i<256A,\qquad H\big(|c_i-\rho_*d_i|+2^{-92}d_i\big)<255.
+\]
+If $|k|\le H$ and $|p-\rho k|\le1/A$ with $\rho=\alpha$ or $\beta$,
+then
+\[
+ |kc_i-pd_i|\le|k|\,|c_i-\rho d_i|+d_i|p-\rho k|<511.
+\]
+By Cramer's rule the enumeration $(k,p)=m_1g_1+m_2g_2$ with
+$|m_1|,|m_2|\le511$ includes every such pair. The same reasoning
+applies to $\rho_*$.
+
+Set $S=2^{56}$. Among candidates with $|k|\le H$ and
+$|p-\rho_* k|\le1/A$, truncate $k/H$ and $A(p-\rho_*k)$ toward zero
+to multiples $\bar x,\bar u$ of $1/S$. Keep the pair if
+$\bar x^2+\bar u^2\le0.95^2$. Each pair with true radius
+\[
+ \left((k/H)^2+A^2(p-\rho k)^2\right)^{1/2}\le0.94
+\]
+passes the preliminary restrictions and is kept, while all kept pairs
+have true radius below $0.951$. Indeed the two coordinate errors are
+at most $1/S$ and $AH\,2^{-92}+1/S$. The same test applies to $(l,q)$.
+
+The routine \texttt{modes} in \texttt{far.cpp} enumerates only $k\ge0$,
+recovering the other pairs by simultaneous negation. It checks that
+each kept pair has either $(k,p)=(0,0)$ or $|k|\ge A/3$, and that
+$2|m_i|<n_*$ for $i=1,2$. Thus distinct basis coordinates remain
+distinct modulo $n_*$.
+
+\subsection{Discarded terms and the Bessel remainder}\label{discard}
+
+We retain a quadruple only if both pairs are kept. For each omitted
+term with $r>0$ and $t\in[A,2A]$ we have $h^2r^2+W\ge0.94^2$. Split
+the Gaussian as
+\[
+ \e^{-\chi(h^2r^2+W)}
+ \le\e^{-(\chi-5)0.94^2}\e^{-5h^2r^2-5W}.
+\]
+Using $\e^{-2W}$ to absorb the polynomial factors as in
+Section~\ref{tail}, we bound the omitted absolute sum by
+\[
+ \e^{-(\chi-5)0.94^2}\mathcal B(5,3,2)h^{-1/2}t^{-2}
+ <0.00008\,h^{-1/2}t^{-2}.
+\]
+Here $\mathcal B(5,3,2)<33$. Since $h>0.004\,t^{-4/3}$, the total
+integrated cost over all intervals is below
+$0.00008\cdot3T^{-1/3}/\sqrt{0.004}<0.0007$. For $r=0$ the terms
+other than the origin cost less than $10^{-5}$ in total by the
+relative bound $10^{-100}$ in Section~\ref{tail} and $Ah<0.001$.
+
+For the kept terms with $r>0$ set $\theta=2\pi Rr-\pi/4$ and replace
+\eqref{coeff0} by
+\[
+ b_r^{(0)}=\frac{\sqrt R}{\pi r^{3/2}}\sin\theta,\qquad
+ s_r^{(0)}=\frac{2\sqrt R}{\sqrt r}\cos\theta.
+\]
+Since $r\ge A/3$, \eqref{bessel-bound} bounds the error in either
+expression by the corresponding amplitude, without the trigonometric
+factor, times
+\[
+ \frac{0.75}{2\pi R A/3-0.75}<\frac{0.11}{A}.
+\]
+The amplitudes themselves satisfy \eqref{amplitude}. With
+$\mathcal B_*<1.47$ and $1/A\le2/t$, the resulting total cost is below
+\[
+ \frac{1.47\cdot0.11\cdot2}{\sqrt{0.004}}
+ \int_T^\infty t^{-7/3}\dd t <0.0036 .
+\]
+
+\subsection{Integrating the retained terms}\label{moment}
+
+Write $u_0=A\xi$, $v_0=A\zeta$, $a_0=\chi h^2r^2$ and
+$p_0=\chi(u_0^2+v_0^2)$. In the calculation of these coefficients
+we use the three moments
+\[
+ P_j(x)=\int_1^2 w^j\e^{-x(w^2-1)}\dd w,\qquad j=0,1,2.
+\]
+The character in \eqref{series} is independent of time.
+Substituting $t=Aw$, the integrated coefficient of each retained
+term with $r>0$ for $\eta=-1$ becomes
+\begin{equation}\label{coeff}
+ z=\frac{A\sqrt R}{\sqrt r}\e^{-a_0-p_0}
+ \left[2 C_0 h\cos\theta\big(P_0(p_0)-\chi u_0^2P_2(p_0)\big)
+ +\ii\,\frac{2u_0}{r}\sin\theta\,P_1(p_0)\right].
+\end{equation}
+For $\eta=1$ it is $\overline z$. The origin contributes exactly
+$c_0 A/H$, bounded by $28.61 A/H$.
+
+\subsection{A common phase for all rows}\label{rows}
+
+Call the terms with a fixed first pair $(k,p)$ a row. Write each
+second pair $(l,q)=m_1g_1+m_2g_2$ and put
+\[
+ X_i=d_i y_2+(c_i-\rho_2d_i)s\quad(i=1,2).
+\]
+Then $\mathbf e(l y_2+\zeta s)=\mathbf e(m_1X_1+m_2X_2)$.
+The point $X=(X_1,X_2)$ is the same for every row.
+In \eqref{coeff} the dependence on $(l,q)$ is through $l^2$ and
+$v_0^2$, so opposite second pairs have equal coefficients. Combining
+them gives the row polynomial
+\begin{equation}\label{row-poly}
+ T_{k,p}(X)=z_{k,p;0,0}+
+ 2\sum_{\substack{(l,q)\ {\rm kept}\\l>0}}z_{k,p;l,q}
+ \cos\big(2\pi(m_1X_1+m_2X_2)\big).
+\end{equation}
+Set $z_{0,0;0,0}=0$ since we counted the origin separately.
+Negating the first pair conjugates the polynomial, as does changing
+$\eta$. The remaining horizontal phase $\mathbf e(k y_1+\xi/2)$
+has modulus one. Hence for either sign the contribution of the retained
+main terms away from the origin is bounded above by
+\begin{equation}\label{eq:rowmax}
+ \max_{X\in\TT^2}\sum_{\substack{(k,p)\ {\rm kept}\\ k\ge0}}
+ \mu_k\,|T_{k,p}(X)|,\qquad \mu_0=1,\quad \mu_k=2\quad(k>0).
+\end{equation}
+The estimate survives integration over $s$. For the other flow component
+we interchange the axes, with the same enumeration and bounds on all
+approximation errors.
+
+We replace $z$ in \eqref{row-poly} by the fixed-point coefficients
+$\widetilde z$ of \texttt{coefficient}. The total cost of this replacement
+over all intervals is below $0.0025$, as proved in Section~\ref{arith}.
+We then evaluate the new row polynomials on the grid
+$(i/n_*,j/n_*)$ for $0\le i,j<n_*$. To pass from this grid to the
+torus, interpolate bilinearly on each grid cell. The linear interpolation
+error in one coordinate is at most the squared mesh width times
+one eighth of the supremum of the second derivative in modulus.
+This also holds for complex functions by projecting onto the direction
+of the error. Interpolating successively in the two coordinates
+bounds the error for a single character by
+\[
+ \frac{\pi^2(m_1^2+m_2^2)}{2n_*^2}
+ \le\frac{5(m_1^2+m_2^2)}{n_*^2}.
+\]
+The four interpolation weights are nonnegative, sum to one and are
+common to every row. By the triangle inequality the weighted sum of
+moduli of the interpolants cannot exceed the largest weighted sum of
+moduli at one grid point. Thus one may add to this grid maximum the
+single error bound
+\[
+ \frac5{n_*^2}\sum_{(k,p),(l,q)\ {\rm kept}}
+ |\widetilde z_{k,p;l,q}|\,(m_1^2+m_2^2),
+\]
+where the sum includes both signs of each pair. In particular the
+maximum over the grid is taken \emph{after} summing the row bounds.
+
+In \texttt{far.cpp}, the routine \texttt{block} rounds three contributions
+up separately to multiples of $10^{-9}$, namely $28.61 A/H$, the grid
+maximum, and the interpolation bound. It uses
+$\sqrt{x^2+y^2}\le x+5y/12$ for the larger and smaller absolute
+components $x\ge y\ge0$ of a complex number, rounding the right side
+up. The inequality follows by squaring, since $120x\ge119y$.
+Section~\ref{results} records the sum of the three bounds over all
+fourteen intervals, which is below $0.430$. The rounding error in
+the grid transform itself is accounted for separately in
+Section~\ref{arith}.
+
+\section{Arithmetic of the finite estimates}\label{arith}
+
+Two different errors have to be controlled. In the short-time estimate we
+approximate the kernel once and then convolve \emph{exactly}. In the
+long-time estimate we approximate both the Fourier coefficients and
+the values of the row polynomials. We bound the former error before
+interpolation, uniformly in the phases. The latter need only be bounded
+at the grid points.
+
+\subsection{Rational enclosures and fixed-point arithmetic}
+
+Write $S=2^{56}$ and $\varepsilon_0=S^{-1}$. Unless another denominator
+is specified, an integer $a$ represents $a/S$. Products of two such values use a
+double-width intermediate and division by $S$, with truncation towards zero. Each
+truncation costs less than $\varepsilon_0$ in absolute value.
+Upper bounds that require rounding in a specified direction use
+integer ceilings, including for negative numerators.
+
+The rational comparisons in \texttt{constants.py} use
+$\pi=16\arctan(1/5)-4\arctan(1/239)$, with consecutive partial
+sums of the alternating series, and enclose square roots by integer
+squaring. Besides the bounds on $R^2$ and the two steps, these comparisons
+certify the integers
+\[
+ \lfloor S\pi\rfloor,\quad \lfloor S\chi\rfloor,\quad
+ \lfloor S/(6\pi)\rfloor,\quad \lfloor S\sqrt R\rfloor,\quad
+ \lfloor 2^{61}R\rfloor .
+\]
+
+For a fixed-point input $x\in[0,40]$, the routine \texttt{decay}
+approximates $\exp(-x)$ to within $10^{-14}$. It truncates $x/64$ to
+$z$, starts with $r=1$, applies $r\gets 1-zr/k$ for $k=20,\ldots,1$,
+and squares six times. Both the exact and the computed iterates lie in
+$[0,1]$. The two divisions in the product and quotient truncate just
+as a single division by the product of the denominators would. Thus at
+each recurrence step the error is at most $5/8$ times its previous
+value plus $2\varepsilon_0$. The Taylor remainder is at most
+$(5/8)^{21}/21!<\varepsilon_0$, so the error before squaring is less
+than $9\varepsilon_0$. Each squaring at most doubles the error and
+adds $\varepsilon_0$, giving $(64\cdot9+63)\varepsilon_0<10^{-14}$.
+
+\subsection{Quadrature for the short-time kernel}\label{quad}
+
+We use the following form of the composite Simpson estimate twice.
+For a $C^4$ integrand on a unit interval divided into an even number
+$n$ of equal parts, the error is at most $\|f^{(4)}\|_\infty/(180n^4)$.
+To see the constant, let $L$ denote Simpson's rule on $[-1,1]$
+minus the integral. It annihilates cubics. Taylor's formula with
+integral remainder therefore gives
+\[
+ Lf=\int_{-1}^1 f^{(4)}(s)
+ L_x\!\left(\frac{(x-s)_+^3}{6}\right)\dd s,\qquad
+ L_x\!\left(\frac{(x-s)_+^3}{6}\right)
+ =\frac{(1-|s|)^3(1+3|s|)}{72},
+\]
+where $u_+=\max(u,0)$. This nonnegative kernel has integral $1/90$.
+Rescaling each of the $n/2$ panels by $1/n$ gives the stated bound.
+
+In \eqref{kernel} set $x=i+1/2$ and
+$d_*=\max(|x|,|j|-1/2)$. Starting at $n=2$, double $n$ until
+$n^4d_*^5\ge 2\cdot10^{12}$. Since $d_*\ge 1/2$, this gives $n\le4096$.
+At a real point $y$ of integration put $r^2=x^2+y^2$. For $|z|\le r/2$,
+\[
+ \Re\bigl(x^2+(y+z)^2\bigr)
+ \ge 3r^2/4+2y\Re z+2(\Re z)^2\ge r^2/4.
+\]
+The integrand, including $1/(2\pi)$, is therefore analytic on that
+disk about $y$ and bounded in modulus by $2/(\pi r)$. Cauchy's estimate
+bounds the fourth derivative by
+$4!\cdot 2(\pi r)^{-1}(2/r)^4<245/d_*^5$.
+On the unit interval the composite Simpson error is consequently at
+most $245/(180n^4d_*^5)$.
+
+At a node $y=j-1/2+k/n$, the numbers $nx,ny$ are integers.
+Throughout the retained square, $(x^2+y^2)/(2T^2)<40$.
+Truncating this argument costs at most $\varepsilon_0$ in the
+exponential. Since $|x|/(x^2+y^2)\le2$, the error per node before
+the factor $1/(2\pi)$ is at most $2(10^{-14}+\varepsilon_0)+\varepsilon_0$.
+The integer Simpson weights sum to $3n$, so truncating $1/(6\pi)$
+in the final multiplier $1/(6\pi n)$ costs at most $6\varepsilon_0$.
+The final division truncates directly to a multiple of $2^{-43}$.
+Thus the error in each retained kernel value is less than
+\[
+ \frac{245}{180\cdot 2\cdot10^{12}}
+ +\frac{2(10^{-14}+\varepsilon_0)+\varepsilon_0}{2\pi}
+ +6\varepsilon_0+2^{-43}<10^{-12}.
+\]
+
+\subsection{Exact convolution by modular transforms}\label{ntt}
+
+Set $N_0=8192$ and
+\[
+ p_*=4179340454199820289=29\cdot2^{57}+1,\qquad
+ w_*=2851580052554115727.
+\]
+In $\mathbb Z/p_*\mathbb Z$, the program checks
+$w_*^{N_0/2}=-1$, $w_*^{N_0}=1$, and the inverse of $N_0^2$.
+For $0<j<N_0$, write $j=2^d j'$ with $j'$ odd. In each block of
+$N_0/2^d$ consecutive terms of $w_*^{jk}$, the two halves cancel.
+This proves the orthogonality needed for inversion without any
+assumption on primality.
+
+The transform is $a\mapsto(\sum_j a_j w_*^{jk})_k$. The radix-two
+Cooley--Tukey factorization \cite{CT} separates even and odd
+indices and uses the combination
+$(a,b)\mapsto(a+\omega b,a-\omega b)$ at length $2h$, where
+$\omega=w_*^{jN_0/(2h)}$ for $0\le j<h$. Bit reversal followed by
+doubling $h$ from $1$ to $N_0/2$ iterates this identity. Two sets of
+row transforms with a transpose between them give the transpose of the
+two-dimensional transform. Inversion uses opposite exponents, and the
+two transposes cancel. The factor $N_0^{-2}$ is applied to the kernel.
+
+Storing the kernel at $-v\bmod N_0$ gives the argument $n+v$ in
+\eqref{conv}. The two products in transform space pair $k_1$ with
+$\ell+u$ and $|k_1|$ with $u-\ell$. Transposing the transformed kernels
+gives the second component. The padding in Section~\ref{near} excludes
+wraparound at every queried position. The checked bound
+$\sum_v|k_i(v)|<1024\cdot2^{43}$ and the input bound $10$ put each
+integer convolution strictly between $-p_*/2$ and $p_*/2$.
+Its centered residue therefore recovers it exactly.
+
+The modular arithmetic in \texttt{ntt.h} uses Shoup's multiplication
+by a precomputed factor with the redundant residue interval described
+by Harvey \cite[\S\S2--3]{Harvey}. For a fixed $0\le a<p_*$, store
+$b=\lfloor 2^{64}a/p_*\rfloor$. For $0\le x<2^{64}$ take
+$k=\lfloor bx/2^{64}\rfloor$. Then $0\le ax/p_*-k<2$, so the low
+$64$ bits of $ax-kp_*$ give the full difference in $[0,2p_*)$.
+Adding $2p_*$ before a subtraction keeps both outputs in $[0,4p_*)$
+before reduction to $[0,2p_*)$, and $4p_*<2^{64}$. Other modular products use
+unsigned $128$-bit intermediates.
+
+\subsection{The short-time error per edge}\label{near-error}
+
+For $|v|_\infty>K=1152$, one integration coordinate has absolute
+value at least $K$. Bound the rational factor in \eqref{kernel} by
+$1/(2\pi K)$. In either coordinate the full Gaussian sum or integral
+is at most $2+\sqrt{2\pi}T$, and the two-sided tail is at most
+$2(1+T^2/K)\exp(-18)$. Indeed, monotonicity allows the first summand
+plus the integral, and
+$\int_K^\infty\exp(-x^2/(2T^2))\,dx\le (T^2/K)\exp(-18)$.
+Taking the union over the two coordinates and using $|d|\le5$ bounds
+the omitted contribution by
+\[
+ \frac{5\cdot4(1+T^2/K)(2+\sqrt{2\pi}T)\exp(-18)}{2\pi K}
+ <2\cdot10^{-6}.
+\]
+Including the retained kernel errors and the three square corrections
+of Section~\ref{near}, the error per step is less than
+\[
+ 2\cdot10^{-6}+5\cdot2305^2\cdot10^{-12}+3\cdot0.00014
+ <0.0005 .
+\]
+The ceilings in the walk weights have already been taken.
+
+\subsection{Long-time phases and Gaussian moments}\label{round-far}
+
+\paragraph{Phase reduction.}
+For a fixed-point input $-1/8\le v<7/8$ measured in turns, \texttt{circle} removes the nearest
+multiple of a quarter turn and multiplies the remainder by $2\pi$.
+The resulting argument $x$ satisfies $|x|\le\pi/4$. The error in $x$
+is at most $2\varepsilon_0$ and that in its square at most
+$5\varepsilon_0$. The degree-$20$ cosine polynomial uses the recurrence
+$c\gets 1-x^2c/((k-1)k)$, starting with $c=1$ for
+$k=20,18,\ldots,2$. The iterates lie in $[0,1]$ and the error at each
+step is bounded by $0.31$ times the preceding error plus $4\varepsilon_0$.
+The degree-$21$ sine polynomial uses $k(k+1)$ in the denominator and a
+final multiplication by $x$. Each Taylor remainder is bounded by
+$0.786^{22}/22!<\varepsilon_0$. Restoring the quadrant by signed
+permutation gives a complex error below $50\varepsilon_0$.
+
+For the nonzero modes in \eqref{coeff}, $64\le r<23\cdot10^9$. Write
+\[
+ r'=2^{-29}\left\lfloor\sqrt{(k^2+l^2)2^{58}}\right\rfloor,\qquad
+ b'=2^{-29}\left\lfloor\sqrt{r'2^{58}}\right\rfloor.
+\]
+Each integer square root $m$ of an input $v$ is checked by
+$m^2\le v<(m+1)^2$. Thus $1\le r/r'<1+10^{-10}$ and
+$1\le\sqrt r/b'<1+10^{-9}$. The fractional part of
+$r'\lfloor R2^{61}\rfloor 2^{-61}$ is truncated to the $1/S$ grid
+before subtracting $1/8$ turn. In integer arithmetic this is done
+by discarding the low $29+61-56=34$ bits of the product of the two
+numerators, then retaining the next $56$ bits. By periodicity the error in either
+trigonometric factor is at most
+\[
+ 2\pi\bigl(R\,2^{-29}+23\cdot10^9\,2^{-61}+\varepsilon_0\bigr)
+       +50\varepsilon_0<10^{-6}.
+\]
+
+\paragraph{Exponents.}
+Bars denote computed quantities in real units. The coordinate errors
+from Section~\ref{blocks} satisfy $|\bar u-u_0|<1.1\cdot10^{-11}$ and
+$|\bar x-k/H|\le\varepsilon_0$, and likewise on the other axis.
+Each coordinate has absolute value below $0.951$. For a coordinate
+error $\delta$, squaring and then multiplying by $\chi$ with truncation
+gives error at most $2\chi\delta+24\varepsilon_0$. Hence, with
+$\lambda=\chi u_0^2$ and $E=\exp(-a_0-p_0)$,
+\[
+ |\bar\lambda-\lambda|<5\cdot10^{-10},\quad
+ |\bar p-p_0|<10^{-9},\quad |\bar a-a_0|<2\cdot10^{-15}.
+\]
+The retained radius test implies $\bar a+\bar p<36$. Applying
+\texttt{decay} gives $0\le\bar E\le1$ and
+$|\bar E-E|\le 2\cdot10^{-9}E+10^{-14}$.
+
+\paragraph{Moment table.}
+The table for $P_j(x)$, $j=0,1,2$, uses spacing $1/1024$ on $[0,40]$
+and composite Simpson quadrature with $2048$ subintervals on $[1,2]$.
+For $g(w)=\exp(-x(w^2-1))$, bounds on $|g''|,|g'''|,|g^{(4)}|$ are
+\[
+ 160^2+80,\qquad 160^3+12\cdot40^2\cdot2,\qquad
+ 160^4+48\cdot40^3\cdot4+12\cdot40^2.
+\]
+The product rule thus gives respective bounds
+$M_j=(0.67,1.4,2.8)_j\,10^9$ for $|(w^jg)^{(4)}|$, indexed from zero.
+At each node, $x(w^2-1)/4$ has denominator dividing
+$2^{10+22+2}$ and is exactly representable. The approximation
+to its negative exponential is squared twice, at cost at most
+$4\cdot10^{-14}+3\varepsilon_0$ in total. Since $w^j\le4$ and the
+normalized weights sum to one, the arithmetic error, including the
+products, division and linear interpolation, is below $10^{-12}$.
+In particular, $0\le\bar P_j\le 2^j$ since the table is computed by
+truncation on nonnegative data and interpolation stays between the
+two entries.
+
+Differentiating under the integral gives $|P_j''|\le9\cdot2^j$ and
+$|P_j'|\le12$. Including quadrature, interpolation and the argument
+error gives
+\[
+ |\bar P_j-P_j(p_0)|\le
+ \frac{M_j}{180\cdot2048^4}+\frac{9\cdot2^j}{8\cdot1024^2}
+ +12\cdot10^{-9}+10^{-12}
+ <(2,3,6)_j\,10^{-6}.
+\]
+
+\subsection{Error in the integrated coefficients}\label{coeferror}
+
+For a retained nonzero mode put
+\[
+ d_*=\cos\theta\,(P_0-\lambda P_2),\qquad
+ g_*=\sin\theta\,u_0 P_1,
+\]
+where the moments are evaluated at $p_0$. Since
+$0\le\lambda,\bar\lambda<18$, both exact and computed factors are
+bounded in absolute value by $73$ and $2$, respectively. The preceding
+estimates, with each fixed-point product charged one unit of error, give
+\begin{align*}
+ |\bar d_*-d_*|
+ &\le (73+2+18\cdot6)10^{-6}+4\cdot10^{-9}+10\varepsilon_0
+ <0.00019,\\
+ |\bar g_*-g_*|
+ &\le (2+3)10^{-6}+2\cdot1.1\cdot10^{-11}+10\varepsilon_0
+ <0.000006 .
+\end{align*}
+
+Let $D',G'$ be the integer numerators obtained by multiplying
+$\bar d_*,\bar g_*$ first by $\bar E$ and then by the fixed-point
+approximation to $\sqrt R$. In bounding the latter rounding error it is
+useful to observe that
+\[
+ |\bar E\bar d_*|
+ \le (1+4\bar\lambda)\bigl(\exp(-\bar\lambda)+10^{-14}\bigr)
+ \le 4\exp(-3/4)+73\cdot10^{-14}<2 .
+\]
+Also $|\bar E\bar g_*|\le2$. Since $\sqrt R<1.91$, each of $D'/S,G'/S$
+differs from the corresponding product with the exact $\sqrt R$ and
+unrounded multiplications by at most
+$(1.91+2+1)\varepsilon_0<5\varepsilon_0$.
+
+The coefficient denominator is $B=2^{60}$. The real and imaginary
+parts in \texttt{coefficient} are obtained from
+\[
+ \frac{2C_0 A}{H b'}\,\frac{D'}S,\qquad
+ \frac{2A}{r'b'}\,\frac{G'}S .
+\]
+The real part is truncated to the $1/B$ grid once, and the imaginary
+part after each division by $r'$ and $b'$. The combined cost is below
+$3/B$ since $b'>1$.
+
+The relative errors from $r/r'$, $\sqrt r/b'$ and the exponential,
+with the additive $10^{-14}$ treated separately, combine to less than
+$5\cdot10^{-9}$. The multipliers $2C_0\sqrt R$ and $2\sqrt R$, even
+after including the applicable radius ratios, are less than $4.8$
+and $3.81$, respectively. The error coefficients multiplying
+$AEh/\sqrt r$ and $AE/r^{3/2}$ are therefore bounded by
+\begin{align*}
+ 4.8(0.00019+73\cdot5\cdot10^{-9})&<0.0012,\\
+ 3.81(0.000006+2\cdot5\cdot10^{-9})&<0.00005 .
+\end{align*}
+The remaining errors are at most
+\[
+ 4\cdot10^{-12}\frac{Ah}{\sqrt r}
+ +8\cdot10^{-14}\frac{A}{r^{3/2}}+\frac3B<10^{-13}.
+\]
+Indeed the first two constants dominate
+$4.8(73\cdot10^{-14}+5\varepsilon_0)$ and
+$3.81(2\cdot10^{-14}+5\varepsilon_0)$, and
+$Ah<0.001$, $r\ge A/3\ge64$. Consequently
+\begin{equation}\label{err-coef}
+ |\widetilde z-z|\le AE\bigl(0.00005\,r^{-3/2}
+          +0.0012\,h r^{-1/2}\bigr)+10^{-13}.
+\end{equation}
+
+To sum \eqref{err-coef}, use \eqref{Z} with $t=A$ and $a=b=\chi$,
+for which $Z_{3/2}<0.95$ and $Z_{1/2}<0.073$. The inequality
+$h>0.004 A^{-4/3}$ gives
+\[
+ \sum_A A^{-1}h^{-1/2}
+ <\frac{T^{-1/3}}{\sqrt{0.004}(1-2^{-1/3})}<13.4 .
+\]
+Thus the terms containing $E$ contribute less than
+$13.4(0.95\cdot0.00005+0.073\cdot0.0012)<0.002$. The checked count of
+nonzero modes, with both signs and all blocks included, is less than
+$5\cdot10^9$. Their constant errors contribute less than $0.0005$.
+This proves a uniform bound of $0.0025$ for coefficient replacement.
+
+\subsection{Evaluation of the row polynomials}\label{row-eval}
+
+For each horizontal frequency, the two basis coordinates of each
+vertical frequency, reduced modulo $n_*$, index the input array in
+\texttt{fixed\_fft.h}. The transforms use positive exponents and
+the factorization of Section~\ref{ntt}, with complex roots computed by
+\texttt{circle}. Their arguments in turns are exact binary fractions.
+Transposition of the output permutes the grid in the same way for
+every row.
+
+Let $m$ be the sum of the moduli of a row's fixed-point coefficients,
+including both signs of the vertical frequencies. The rational
+majorant of Section~\ref{rows} gives an upper bound for $m$.
+There are $d=2\log_2 n_*\le18$ stages, each root has complex error at
+most $\delta=50\varepsilon_0$, and each complex multiplication truncates
+just once in each component, with error below $\sqrt2/B$. Additions
+and subtractions are exact. The error of any output relative to the
+exact transform of the fixed-point inputs is at most
+\begin{equation}\label{fft}
+ \bigl((1+\delta)^d-1\bigr)m+
+ (1+\delta)^d(n_*^2-1)\sqrt2/B .
+\end{equation}
+Indeed, the two predecessor sets at each combination have disjoint
+input supports. Each input has a unique path to a fixed output, with
+at most $d$ factors on that path. There are at most $n_*^2-1$ internal
+roundings in its tree of predecessors, each amplified by at most
+$(1+\delta)^d$. This also bounds every intermediate error.
+
+The checked sum of the row majorants, with horizontal multiplicities,
+is below $1$ in each block. The number of rows with multiplicities
+over all blocks is below $220\,000$. As
+$(1+\delta)^{18}-1<4\cdot10^{-14}$, the total cost in
+\eqref{fft} is at most
+\[
+ 14\cdot4\cdot10^{-14}+220\,000\cdot512^2\cdot2/B<10^{-6}.
+\]
+By the reverse triangle inequality this error can be added directly to
+the computed upper bound on the sum of moduli.
+
+\subsection{Integer ranges}\label{ranges}
+
+We give the range checks for the preceding computations. All arrays
+written in parallel are either thread-local or partitioned into
+disjoint sets of entries. Reductions use integer addition.
+
+\paragraph{Local transport.}
+A mask occupies $121$ bits. Coordinate numerators have absolute value
+below $7\cdot2^{40}$, and squared distances use signed $128$-bit
+arithmetic. Each transport network has at most $100$ vertices and
+capacity at most $54\,000\,000$ per arc. The residual capacities and
+totals fit in signed $64$-bit words.
+
+\paragraph{Short times.}
+The geometric comparisons use denominator $2Q_*\cdot250000$.
+After squaring and scaling by $2^{40}$, the comparisons are below
+$2^{116}$. The Simpson sum has magnitude at most $6nS$ and its product
+with $\lfloor S/(6\pi)\rfloor$ is below $2^{127}$. Scaling the decoded
+convolutions uses $128$-bit intermediates. In \eqref{conv} the checked sum of the absolute value of the first
+numerator term and the second term is below $24\cdot2^{43}$. Each disk weight thus
+has magnitude at most $12$ in real units. Each of the three square
+corrections is at most $1$ by the check $|k_i|\le2^{43}$.
+Including the constant shift, the accumulated integer walk weight
+has magnitude below $44\cdot16\cdot10^6<2^{31}$.
+
+\paragraph{Long times.}
+The numerator of $p-\rho_*k$ has magnitude at most
+$(2\cdot10^{10}+1.6\cdot10^{10}\rho_*)2^{92}<2^{127}$.
+The test $|p-\rho_*k|\le1/A$ precedes multiplication by $A$.
+The determinant and basis comparisons also fit, as checked with
+unbounded integers in \texttt{constants.py}. The radicands for $r',b'$
+are below $2^{127}$, and the product for the fractional phase uses
+unsigned $128$-bit arithmetic. Fixed-point products widen to signed
+$128$ bits before division. The largest moment-table argument before
+division by four is $120S<2^{63}$, and the weighted sums use $128$
+bits. The bounds on $\bar E\bar d_*,\bar E\bar g_*$ justify the
+$64$-bit storage of $D',G'$. The explicit tests $|D'|<12S$ and
+$|G'|<5S$ bound the final division numerators by $2^{122}$.
+
+Before the mass test, each row has fewer than $50\,000$ signed
+vertical frequencies. Each computed component has magnitude below
+one by an explicit check, so each modulus majorant is below two.
+The row sums, even with interpolation weights, are thus below
+$100\,000 B n_*^2$ in integer units. The mass test precedes the
+transform, so \eqref{fft}
+bounds every intermediate modulus by $2$ in real units. Before each grid accumulation
+both the subtotal and the next modulus bound are checked to be below
+$2B$. The updated sum is below $6B<2^{63}$ even with multiplicity two.
+Prior to the full block mass check, the per-row check, fewer than
+$50\,000$ signed rows per block and $m_1^2+m_2^2<n_*^2$ suffice to
+bound the interpolation accumulator by $50\,000 B n_*^2<2^{94}$.
+Once the block mass is checked to be below $B$ in integer units, the
+scaled interpolation numerator is below
+$5\cdot10^9 B n_*^2<2^{112}$. The interpolation sums and the final
+ceilings use $128$-bit intermediates.
+
+\section{Finite bounds and conclusion}\label{results}
+
+\subsection{The two computations}
+
+The short-time calculation in \texttt{near.cpp} gives the following
+maxima of $\mathcal A_{44}$ in \eqref{dp}. Number a tile with coordinate
+indices $i,j\in\{0,\ldots,7\}$ by $8i+j$. Each entry below is the
+maximum over all eight values of $j$ for the indicated $i$.
+\begin{center}
+\small
+\begin{tabular}{@{}cr@{\hspace{2em}}cr@{\hspace{2em}}cr@{\hspace{2em}}cr@{}}
+\toprule
+$i$ & Maximum & $i$ & Maximum & $i$ & Maximum & $i$ & Maximum\\
+\midrule
+0 & $54\,454\,282$ & 2 & $53\,105\,244$ & 4 & $53\,209\,742$ & 6 & $52\,867\,483$\\
+1 & $53\,281\,269$ & 3 & $53\,311\,351$ & 5 & $53\,699\,675$ & 7 & $52\,979\,478$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The maximum is attained in tile $7$ and equals $54\,454\,282$, below
+the acceptance threshold $55\,352\,000$. This is a maximum of the
+integer upper bounds. The individual choices of disk counts and
+square events used to form them need not be simultaneously realizable.
+
+For the long-time calculation, Table~\ref{tab:blocks} gives the
+three integer contributions from Section~\ref{rows}. If $r_j$
+is the number of rows listed for block $j$, then $2r_j-1$ counts
+the rows with both signs, including the zero frequency once. As
+the same list is used in each coordinate, the two counts used
+in Section~\ref{arith} are
+\[
+ \sum_j(2r_j-1)=213\,624,\qquad
+ \sum_j\big((2r_j-1)^2-1\big)=4\,301\,648\,584 .
+\]
+
+\begin{table}[htbp]
+\centering
+\caption{Bounds from \texttt{far.cpp} for the dyadic intervals
+$[192\cdot2^j,192\cdot2^{j+1}]$. Rows count nonnegative horizontal
+frequencies. The last four columns are in units of $10^{-9}$.}
+\label{tab:blocks}
+\small\renewcommand{\arraystretch}{1.055}
+\begin{tabular*}{.95\linewidth}{@{}r@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$j$ & Rows $r_j$ & Origin & Grid maximum & Interpolation & Total\\
+\midrule
+$0$ & $1\,862$ & $21\,820\,782$ & $76\,705\,126$ & $2\,196\,832$ & $100\,722\,740$\\
+$1$ & $2\,340$ & $17\,319\,167$ & $55\,962\,208$ & $1\,394\,963$ & $74\,676\,338$\\
+$2$ & $2\,948$ & $13\,746\,229$ & $42\,683\,323$ & $1\,694\,072$ & $58\,123\,624$\\
+$3$ & $3\,717$ & $10\,910\,386$ & $26\,217\,057$ & $2\,137\,929$ & $39\,265\,372$\\
+$4$ & $4\,126$ & $9\,840\,432$ & $19\,101\,654$ & $304\,308$ & $29\,246\,394$\\
+$5$ & $5\,194$ & $7\,810\,356$ & $14\,745\,172$ & $379\,011$ & $22\,934\,539$\\
+$6$ & $6\,546$ & $6\,199\,084$ & $11\,346\,867$ & $487\,119$ & $18\,033\,070$\\
+$7$ & $7\,491$ & $5\,412\,238$ & $7\,502\,439$ & $274\,864$ & $13\,189\,541$\\
+$8$ & $8\,660$ & $4\,686\,214$ & $4\,512\,587$ & $320\,340$ & $9\,519\,141$\\
+$9$ & $10\,905$ & $3\,719\,450$ & $3\,902\,612$ & $418\,392$ & $8\,040\,454$\\
+$10$ & $11\,771$ & $3\,444\,151$ & $2\,580\,404$ & $220\,239$ & $6\,244\,794$\\
+$11$ & $12\,984$ & $3\,124\,143$ & $1\,894\,609$ & $261\,524$ & $5\,280\,276$\\
+$12$ & $14\,531$ & $2\,789\,588$ & $1\,373\,742$ & $142\,291$ & $4\,305\,621$\\
+$13$ & $13\,744$ & $2\,952\,130$ & $980\,618$ & $148\,450$ & $4\,081\,198$\\
+\midrule
+\multicolumn{5}{@{}l}{Sum over all intervals}&$\mathbf{393\,663\,102}$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{The long-time bound}
+
+\begin{proposition}\label{long-bound}
+For all $n$ and $i$ the integral in \eqref{large-flow} satisfies
+$|H_i(n)|<0.61$.
+\end{proposition}
+\begin{proof}
+Fix a component and a sign. Integrate the corresponding upper
+bound \eqref{physical-poisson} over each of the fourteen time
+intervals, using the specified smoothing width for that interval.
+The grid estimate applies uniformly in $s$ and the starting phase.
+The sum in Table~\ref{tab:blocks} gives $0.393663102<0.430$ before
+the analytic and arithmetic error terms.
+
+\begin{samepage}
+Adding the errors and the tail gives the following bounds for either sign of $H_i(n)$.
+\nopagebreak
+\begin{center}
+\small\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{.96\linewidth}{@{}l@{\extracolsep{\fill}}lr@{}}
+\toprule
+Contribution & Justification & Upper bound\\
+\midrule
+Origin, grid and interpolation & Table~\ref{tab:blocks} & $0.430$\\
+Omitted terms with $r>0$ & Section~\ref{discard} & $0.0007$\\
+Bessel remainders & Section~\ref{discard} & $0.0036$\\
+Coefficient error proportional to $E$ & \eqref{err-coef}, \eqref{Z} & $0.002$\\
+Constant coefficient error & \eqref{err-coef} and mode count & $0.0005$\\
+Terms with $r=0$, $(p,q)\ne(0,0)$ & Section~\ref{tail} & $0.00001$\\
+Transform rounding & \eqref{fft} and row count & $0.00001$\\
+Integral beyond $M$ & Proposition~\ref{prop:tail} & $0.154$\\
+\midrule
+Total && $0.59082$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The sum is strictly less than $0.61$.
+\end{samepage}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Propositions~\ref{short-bound}, \ref{prop:tail} and~\ref{long-bound}
+give \eqref{target1} and \eqref{target2}. Thus $\divg G=f$ and
+Lemma~\ref{combine} bounds the mean signed flux on every dual walk
+of length $44$ by
+\[
+ 1.258+0.0005+0.24=1.4985<3/2.
+\]
+Lemmas~\ref{walk-test} and~\ref{cuts} give a flow satisfying
+\eqref{scalar} on every orbit. Proposition~\ref{lift} turns these
+flows into fractional perfect matchings. Lemma~\ref{matching} now
+gives the pieces \eqref{pieces}, and the similarity described after
+that lemma gives the required translations for $D',Q'$.
+Proposition~\ref{lower-bound} rules out four or fewer pieces, so all
+five are necessary.
+\end{proof}
+
+\subsection{Reproduction of the finite checks}\label{reproduce}
+
+The complete verification requires Python 3.10 or later and a GNU
+C++20 compiler with OpenMP and $128$-bit integers. From the directory
+containing the manuscript, run
+\begin{center}
+\verb|python3 checks/verify.py --workers 4|
+\end{center}
+The driver verifies the input digests in \texttt{checks/INPUTS.sha256}
+and runs \texttt{constants.py}. It then compiles and executes
+\texttt{local.cpp}, \texttt{far.cpp} and \texttt{near.cpp}. The
+three programs check the transportation plans of Section~\ref{local},
+the block sums of Section~\ref{blocks} and the walk bound of
+Section~\ref{near}, respectively. The verifier reads the supplied
+weights directly and needs no optimization solver. The
+SHA-256 digest of \texttt{checks/weights.txt} is
+\begin{center}
+\footnotesize\ttfamily
+c5d27d69350278a0726d24ba1061fba5d911803e0a5caa8037a72e49b30276be
+\end{center}
+A successful full run ends with \texttt{ALL CHECKS PASS}.
+All acceptance tests use integer or rational arithmetic. The printed
+timings and approximate decimal values are for information only.
+
+\bigskip
+\noindent\textbf{AI Disclosure:} The author selected the problem. AI developed the proof and wrote the manuscript.
+
+\begingroup
+\small
+\urlstyle{same}
+\pdfbookmark[1]{References}{references}
+\begin{thebibliography}{99}
+
+\bibitem{CT}
+J.~W. Cooley and J.~W. Tukey,
+\emph{An algorithm for the machine calculation of complex Fourier series},
+Math. Comp. \textbf{19} (1965), 297--301.
+\doi{10.1090/S0025-5718-1965-0178586-1}.
+
+\bibitem{EK}
+J.~Edmonds and R.~M. Karp, \emph{Theoretical improvements in
+algorithmic efficiency for network flow problems},
+J. ACM \textbf{19} (1972), 248--264. \doi{10.1145/321694.321699}.
+
+\bibitem{FS}
+M.~Faulhuber and S.~Steinerberger,
+\emph{Optimal Gabor frame bounds for separable lattices and estimates
+for Jacobi theta functions}, J. Math. Anal. Appl. \textbf{445} (2017),
+407--422. \doi{10.1016/j.jmaa.2016.07.074}.
+
+\bibitem{FF}
+L.~R. Ford, Jr. and D.~R. Fulkerson,
+\emph{Maximal flow through a network}, Canad. J. Math. \textbf{8}
+(1956), 399--404. \doi{10.4153/CJM-1956-045-5}.
+
+\bibitem{Gardner}
+R.~J. Gardner,
+\emph{Convex bodies equidecomposable by locally discrete groups of isometries},
+Mathematika \textbf{32} (1985), 1--9. \doi{10.1112/S0025579300010780}.
+
+\bibitem{GMP}
+{\L}.~Grabowski, A.~M\'ath\'e and O.~Pikhurko,
+\emph{Measurable circle squaring}, Ann. of Math. (2) \textbf{185}
+(2017), 671--710. \doi{10.4007/annals.2017.185.2.6}.
+
+\bibitem{Harvey}
+D.~Harvey, \emph{Faster arithmetic for number-theoretic transforms},
+J. Symbolic Comput. \textbf{60} (2014), 113--119.
+\doi{10.1016/j.jsc.2013.09.002}.
+
+\bibitem{L90}
+M.~Laczkovich, \emph{Equidecomposability and discrepancy; a solution of
+Tarski's circle-squaring problem}, J. Reine Angew. Math. \textbf{404}
+(1990), 77--117. \doi{10.1515/crll.1990.404.77}.
+
+\bibitem{L02}
+M.~Laczkovich, \emph{Paradoxes in measure theory}, in
+E.~Pap (ed.), Handbook of Measure Theory, vol.~I, Elsevier,
+Amsterdam, 2002, 83--123. \doi{10.1016/B978-044450263-6/50004-X}.
+
+\bibitem{MarksTalk}
+A.~Marks, \emph{Tarski's circle squaring problem with algebraic
+translations and few pieces}, joint work with S.~Unger, Caltech
+Logic Seminar, 15 October 2025, slide~1.
+\url{https://logic.math.caltech.edu/slides/2025-10-15.pdf}.
+
+\bibitem{MU}
+A.~S. Marks and S.~T. Unger, \emph{Borel circle squaring},
+Ann. of Math. (2) \textbf{186} (2017), 581--605.
+\doi{10.4007/annals.2017.186.2.4}.
+
+\bibitem{MUnew}
+A.~S. Marks and S.~T. Unger,
+\emph{A new proof of Laczkovich's circle squaring theorem~I},
+preprint, 2 September 2025.
+\url{https://math.berkeley.edu/~marks/papers/laczkovich_v17.pdf}.
+
+\bibitem{MNP}
+A.~M\'ath\'e, J.~A. Noel and O.~Pikhurko,
+\emph{Circle squaring with pieces of small boundary and low Borel
+complexity}, Adv. Math. \textbf{484} (2026), 110685.
+\doi{10.1016/j.aim.2025.110685}.
+
+\bibitem{DLMF}
+F.~W.~J. Olver and L.~C. Maximon, \emph{Bessel functions},
+Chapter~10 of the NIST Digital Library of Mathematical Functions,
+National Institute of Standards and Technology.
+\url{https://dlmf.nist.gov/10}.
+
+\bibitem{Tarski}
+A.~Tarski, \emph{Probl\`eme 38}, in Probl\`emes,
+Fund. Math. \textbf{7} (1925), 381. \doi{10.4064/fm-7-1-381}.
+
+\bibitem{UVW}
+S.~Unger, N.~Varadarajan and F.~Weilacher,
+\emph{$G_\delta$ circle squaring}, preprint, 2026.
+\href{https://arxiv.org/abs/2601.19039}{arXiv:2601.19039}.
+
+\end{thebibliography}
+\endgroup
+\end{document}
